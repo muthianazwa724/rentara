@@ -1,7 +1,55 @@
 <?php
 
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\LoanController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserItemController;
+use App\Http\Controllers\VerificationController;
+use App\Models\Item;
+use App\Models\Loan;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', [CatalogController::class, 'index'])->name('home');
+Route::get('/barang/{item}', [LoanController::class, 'show'])->name('items.show');
+
+Route::get('/dashboard', function () {
+    if (auth()->user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    // Riwayat barang yang disewa oleh user ini
+    $myLoans = Loan::with('item')->where('user_id', auth()->id())->latest()->get();
+
+    // Daftar barang milik user ini yang disewakan ke orang lain
+    $myItems = Item::with('category')->where('user_id', auth()->id())->latest()->get();
+
+    return view('dashboard', compact('myLoans', 'myItems'));
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Proses Pengajuan Sewa (User sebagai Penyewa)
+    Route::post('/barang/{item}/sewa', [LoanController::class, 'store'])->name('loans.store');
+
+    // Proses Ajukan Barang (User sebagai Pemilik Barang)
+    Route::get('/sewakan-barang', [UserItemController::class, 'create'])->name('user.items.create');
+    Route::post('/sewakan-barang', [UserItemController::class, 'store'])->name('user.items.store');
+
+    // Halaman Verifikasi KTP & KRS (User)
+    Route::get('/verifikasi', [VerificationController::class, 'index'])->name('verification.index');
+    Route::post('/verifikasi/ktp', [VerificationController::class, 'storeKtp'])->name('verification.ktp');
+    Route::post('/verifikasi/krs', [VerificationController::class, 'storeKrs'])->name('verification.krs');
+
+    // Panel Admin (Hanya untuk Persetujuan)
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+    Route::post('/admin/verify-ktp/{user}', [AdminController::class, 'verifyKtp'])->name('admin.verify.ktp');
+    Route::post('/admin/verify-student/{user}', [AdminController::class, 'verifyStudent'])->name('admin.verify.student');
+    Route::post('/admin/approve-item/{item}', [AdminController::class, 'approveItem'])->name('admin.approve.item');
+    Route::post('/admin/update-loan/{loan}', [AdminController::class, 'updateLoanStatus'])->name('admin.update.loan');
 });
+
+require __DIR__.'/auth.php';
