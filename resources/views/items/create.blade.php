@@ -29,23 +29,18 @@
                         <input type="text" name="name" placeholder="Contoh: Tripod Takara / Kebaya Wisuda" required class="mt-1 block w-full border-gray-300 rounded-lg">
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Kategori</label>
-                        <select name="category_id" required class="mt-1 block w-full border-gray-300 rounded-lg">
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Kategori</label>
+                            <select name="category_id" required class="mt-1 block w-full border-gray-300 rounded-lg">
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Harga Sewa per Hari (Rp)</label>
                             <input type="number" name="price_per_day" placeholder="35000" required class="mt-1 block w-full border-gray-300 rounded-lg">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700">Nominal Deposit Jaminan (Rp)</label>
-                            <input type="number" name="deposit" placeholder="50000" required class="mt-1 block w-full border-gray-300 rounded-lg">
                         </div>
                     </div>
 
@@ -57,11 +52,6 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Foto Asli Barang (Wajib, Maks. 2MB)</label>
                         <input type="file" name="image" accept="image/*" required class="mt-1 block w-full text-sm text-gray-500">
-                    </div>
-
-                    <div class="flex items-center">
-                        <input type="checkbox" name="is_student_special" id="is_student_special" class="rounded border-gray-300 text-blue-600">
-                        <label for="is_student_special" class="ml-2 text-sm text-gray-700">Cocok untuk kebutuhan mahasiswa (Sidang / Wisuda / Kampus)</label>
                     </div>
 
                     <div class="pt-2">

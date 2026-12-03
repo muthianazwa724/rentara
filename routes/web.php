@@ -50,6 +50,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/verify-student/{user}', [AdminController::class, 'verifyStudent'])->name('admin.verify.student');
     Route::post('/admin/approve-item/{item}', [AdminController::class, 'approveItem'])->name('admin.approve.item');
     Route::post('/admin/update-loan/{loan}', [AdminController::class, 'updateLoanStatus'])->name('admin.update.loan');
+
+    // Hapus barang milik user sendiri
+    Route::delete('/sewakan-barang/{item}', [UserItemController::class, 'destroy'])->name('user.items.destroy');
+
+    // Hapus barang oleh Admin
+    Route::delete('/admin/items/{item}', [AdminController::class, 'destroyItem'])->name('admin.items.destroy');
+
+    // Kelola Diskon Event oleh Admin
+    Route::post('/admin/events', [AdminController::class, 'storeEvent'])->name('admin.events.store');
+    Route::delete('/admin/events/{event}', [AdminController::class, 'destroyEvent'])->name('admin.events.destroy');
 });
 
 require __DIR__.'/auth.php';

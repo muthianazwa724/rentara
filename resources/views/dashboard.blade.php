@@ -24,6 +24,12 @@
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="bg-red-100 border border-red-400 text-red-800 px-4 py-3 rounded-lg">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <!-- Ringkasan Status Akun -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white p-5 rounded-xl shadow-sm">
@@ -103,8 +109,8 @@
                                     <th class="p-3">Nama Barang</th>
                                     <th class="p-3">Kategori</th>
                                     <th class="p-3">Tarif/Hari</th>
-                                    <th class="p-3">Deposit</th>
                                     <th class="p-3">Status Persetujuan Admin</th>
+                                    <th class="p-3">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y">
@@ -113,13 +119,21 @@
                                         <td class="p-3 font-medium">{{ $item->name }}</td>
                                         <td class="p-3">{{ $item->category->name }}</td>
                                         <td class="p-3">Rp {{ number_format($item->price_per_day, 0, ',', '.') }}</td>
-                                        <td class="p-3">Rp {{ number_format($item->deposit, 0, ',', '.') }}</td>
                                         <td class="p-3">
                                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold capitalize
                                                 {{ $item->status === 'tersedia' ? 'bg-emerald-100 text-emerald-800' :
                                                    ($item->status === 'ditolak' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800') }}">
                                                 {{ str_replace('_', ' ', $item->status) }}
                                             </span>
+                                        </td>
+                                        <td class="p-3">
+                                            <form action="{{ route('user.items.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="bg-red-600 text-white text-xs font-semibold px-3 py-1.5 rounded hover:bg-red-700">
+                                                    Hapus
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @endforeach

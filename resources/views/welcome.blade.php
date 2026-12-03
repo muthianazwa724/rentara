@@ -31,7 +31,7 @@
     <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white py-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span class="inline-block bg-blue-500/30 text-blue-100 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-                🎓 Diskon & Paket Khusus Mahasiswa Aktif (Verifikasi KRS)
+                ✨ Sewa Barang Mudah, Aman & Hemat untuk Semua Kebutuhan
             </span>
             <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
                 Hubungkan Kebutuhan, Mudahkan Penyewaan
@@ -110,7 +110,7 @@
                                 <p class="text-base font-bold text-blue-700">
                                     Rp {{ number_format($item->price_per_day, 0, ',', '.') }} <span class="text-xs font-normal text-gray-500">/ hari</span>
                                 </p>
-                                <p class="text-xs text-gray-400">Deposit: Rp {{ number_format($item->deposit, 0, ',', '.') }}</p>
+                                
                             </div>
 
                             <a href="{{ route('items.show', $item) }}" class="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700">

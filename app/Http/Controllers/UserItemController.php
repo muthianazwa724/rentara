@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class UserItemController extends Controller
 {
@@ -19,7 +20,6 @@ class UserItemController extends Controller
     {
         $user = Auth::user();
 
-        // Pastikan user sudah terverifikasi KTP sebelum menyewakan barang
         if ($user->ktp_status !== 'terverifikasi') {
             return redirect()->route('verification.index')
                 ->with('success', 'Silakan lengkapi dan tunggu verifikasi KTP sebelum menyewakan barang.');
@@ -29,7 +29,6 @@ class UserItemController extends Controller
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'price_per_day' => 'required|integer|min:1000',
-            'deposit' => 'required|integer|min:0',
             'description' => 'nullable|string',
             'image' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
@@ -43,12 +42,35 @@ class UserItemController extends Controller
             'description' => $request->description,
             'image' => $imagePath,
             'price_per_day' => $request->price_per_day,
-            'deposit' => $request->deposit,
-            'status' => 'menunggu_persetujuan', // Menunggu persetujuan Admin
+            'deposit' => 0,
+            'status' => 'menunggu_persetujuan',
             'is_student_special' => $request->has('is_student_special'),
         ]);
 
         return redirect()->route('dashboard')
             ->with('success', 'Barang Anda berhasil diajukan dan sedang menunggu persetujuan Admin.');
+    }
+
+    public function destroy(Item $item)
+    {
+        if ($item->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak berhak menghapus barang ini.');
+        }
+
+        $hasActiveLoan = $item->loans()
+            ->whereIn('status', ['menunggu_persetujuan', 'disetujui', 'sedang_disewa'])
+            ->exists();
+
+        if ($hasActiveLoan) {
+            return back()->with('error', 'Barang tidak dapat dihapus karena sedang disewa atau memiliki pengajuan sewa aktif.');
+        }
+
+        if ($item->image) {
+            Storage::disk('public')->delete($item->image);
+        }
+
+        $item->delete();
+
+        return back()->with('success', 'Barang berhasil dihapus dari daftar Anda.');
     }
 }

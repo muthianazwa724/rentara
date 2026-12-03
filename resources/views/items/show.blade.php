@@ -35,16 +35,17 @@
                     <div class="p-6">
                         <span class="text-xs font-semibold text-blue-600 uppercase">{{ $item->category->name }}</span>
                         <h1 class="text-2xl font-bold text-gray-900 mt-1">{{ $item->name }}</h1>
+                        <p class="text-xs text-gray-500 mt-1">Pemilik: <strong>{{ $item->owner->name ?? 'Rentara' }}</strong></p>
                         <p class="text-gray-600 text-sm mt-3">{{ $item->description }}</p>
 
                         <div class="mt-5 pt-4 border-t flex justify-between text-sm">
                             <div>
-                                <span class="text-gray-500">Tarif Normal:</span>
+                                <span class="text-gray-500">Tarif Sewa:</span>
                                 <p class="font-bold text-lg text-blue-700">Rp {{ number_format($item->price_per_day, 0, ',', '.') }} / hari</p>
                             </div>
                             <div>
-                                <span class="text-gray-500">Deposit Jaminan:</span>
-                                <p class="font-bold text-lg text-gray-800">Rp {{ number_format($item->deposit, 0, ',', '.') }}</p>
+                                <span class="text-gray-500">Biaya Layanan Admin:</span>
+                                <p class="font-bold text-lg text-gray-800">Rp 2.500</p>
                             </div>
                         </div>
                     </div>
@@ -98,18 +99,7 @@
                         </div>
                     @endif
 
-                    @php
-                        $isStudent = auth()->user()->student_status === 'terverifikasi';
-                        $goodScore = auth()->user()->trust_score >= 90;
-                    @endphp
-
-                    @if($isStudent)
-                        <div class="bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs p-3 rounded-lg mb-4">
-                            🎓 <strong>Keistimewaan Mahasiswa Aktif:</strong> Anda mendapatkan diskon sewa <strong>15%</strong> {{ $goodScore ? '& keringanan deposit 20%' : '' }}!
-                        </div>
-                    @endif
-
-                    <form action="{{ route('loans.store', $item) }}" method="POST" class="space-y-4">
+                    <form action="{{ route('loans.store', $item) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
                         <div class="grid grid-cols-2 gap-4">
                             <div>
@@ -124,18 +114,42 @@
                             </div>
                         </div>
 
+                        <!-- Pilihan Diskon Event -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Metode Pengambilan</label>
-                            <select id="delivery_method" name="delivery_method" class="mt-1 block w-full border-gray-300 rounded-lg text-sm">
-                                <option value="ambil_sendiri">Ambil Sendiri di Titik Serah-Terima (Gratis)</option>
-                                <option value="diantar">Diantar Kurir Rentara (+Rp 15.000)</option>
-                                <option value="gosend">GoSend / Kurir Instan (+Rp 20.000)</option>
+                            <label class="block text-sm font-medium text-gray-700">Promo / Diskon Event (Opsional)</label>
+                            <select id="event_id" name="event_id" class="mt-1 block w-full border-gray-300 rounded-lg text-sm">
+                                <option value="" data-discount="0">-- Tidak menggunakan diskon event --</option>
+                                @foreach($activeEvents as $event)
+                                    <option value="{{ $event->id }}" data-discount="{{ $event->discount_percent }}">
+                                        {{ $event->name }} (Diskon {{ $event->discount_percent }}%)
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 
-                        <div id="address_box" class="hidden">
-                            <label class="block text-sm font-medium text-gray-700">Alamat Pengantaran Lengkap</label>
-                            <textarea name="delivery_address" rows="2" placeholder="Masukkan alamat kos/rumah atau titik temu kampus..." class="mt-1 block w-full border-gray-300 rounded-lg text-sm"></textarea>
+                        <!-- Metode Pengambilan -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Metode Pengambilan</label>
+                            <select id="delivery_method" name="delivery_method" class="mt-1 block w-full border-gray-300 rounded-lg text-sm">
+                                <option value="ambil_sendiri">Ambil Sendiri (Gratis Ongkir)</option>
+                                <option value="diantar">Diantar Kurir Rentara</option>
+                            </select>
+                        </div>
+
+                        <!-- Box Jarak & Alamat jika Diantar Kurir -->
+                        <div id="delivery_box" class="hidden space-y-3 bg-gray-50 p-3.5 rounded-lg border border-gray-200">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Perkiraan Jarak Pengantaran (km)</label>
+                                <input type="number" step="0.1" min="0.1" max="100" id="distance_km" name="distance_km" value="{{ old('distance_km', 1) }}"
+                                       placeholder="Contoh: 0.8 atau 3.5" class="mt-1 block w-full border-gray-300 rounded-lg text-sm">
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Tarif: 0–1 km = Rp 6.000 | >1–5 km = Rp 10.000 | >5–10 km = Rp 16.000 | >10 km = +Rp 2.000/km
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Alamat Pengantaran Lengkap</label>
+                                <textarea name="delivery_address" rows="2" placeholder="Masukkan alamat kos/rumah atau titik temu kampus..." class="mt-1 block w-full border-gray-300 rounded-lg text-sm">{{ old('delivery_address') }}</textarea>
+                            </div>
                         </div>
 
                         <!-- Kotak Rincian Biaya Real-time -->
@@ -145,12 +159,12 @@
                                 <span id="calc_base">Rp 0</span>
                             </div>
                             <div class="flex justify-between text-emerald-600">
-                                <span>Diskon Mahasiswa (15%)</span>
+                                <span>Diskon Event</span>
                                 <span id="calc_discount">- Rp 0</span>
                             </div>
                             <div class="flex justify-between">
-                                <span>Deposit Jaminan (Dikembalikan saat selesai)</span>
-                                <span id="calc_deposit">Rp 0</span>
+                                <span>Biaya Admin</span>
+                                <span>Rp 2.500</span>
                             </div>
                             <div class="flex justify-between">
                                 <span>Ongkos Kirim</span>
@@ -161,8 +175,35 @@
                                 <span id="calc_total">Rp 0</span>
                             </div>
                             <div class="flex justify-between text-xs text-blue-700 font-semibold">
-                                <span>DP Awal (50% saat pengajuan disetujui)</span>
+                                <span>DP Minimal (50% dibayar sekarang)</span>
                                 <span id="calc_dp">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Metode Pembayaran -->
+                        <div class="border-t pt-4 space-y-3">
+                            <label class="block text-sm font-bold text-gray-800">Metode Pembayaran (Admin Rentara)</label>
+                            <select id="payment_method" name="payment_method" class="block w-full border-gray-300 rounded-lg text-sm">
+                                <option value="qris">QRIS Rentara (Scan Kode QR)</option>
+                                <option value="transfer">Transfer Bank ke Rekening Admin</option>
+                            </select>
+
+                            <!-- Info QRIS -->
+                            <div id="info_qris" class="bg-blue-50 p-3 rounded-lg border border-blue-200 text-xs text-blue-900">
+                                <p class="font-bold mb-1">Pembayaran via QRIS Rentara:</p>
+                                <p>Silakan scan QRIS resmi <strong>RENTARA OFFICIAL (NMID: ID1020304050)</strong> sesuai nominal DP (50%) atau Total Tagihan di atas.</p>
+                            </div>
+
+                            <!-- Info Transfer Bank -->
+                            <div id="info_transfer" class="hidden bg-indigo-50 p-3 rounded-lg border border-indigo-200 text-xs text-indigo-900">
+                                <p class="font-bold mb-1">Transfer ke Rekening Admin Rentara:</p>
+                                <p>Bank BSI / BCA: <strong>7123-4567-8900</strong> a.n. <strong>Admin Rentara Indonesia</strong></p>
+                                <p class="mt-1">Transfer sesuai nominal DP (50%) atau lunas, lalu unggah buktinya di bawah ini.</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Unggah Bukti Pembayaran (Wajib, Maks. 2MB)</label>
+                                <input type="file" name="payment_proof" accept="image/*" required class="mt-1 block w-full text-sm text-gray-500">
                             </div>
                         </div>
 
@@ -170,7 +211,7 @@
                         <div class="bg-blue-50/60 p-3 rounded-lg border border-blue-100 text-xs text-gray-700 space-y-2">
                             <p class="font-bold text-gray-900">Kontrak Sewa Digital Rentara:</p>
                             <p>1. Penyewa wajib mengembalikan barang sesuai jadwal. Keterlambatan dikenakan denda harian.</p>
-                            <p>2. Kerusakan atau kehilangan barang menjadi tanggung jawab penyewa (dipotong dari deposit atau ganti rugi penuh).</p>
+                            <p>2. Kerusakan atau kehilangan barang menjadi tanggung jawab penyewa sesuai kesepakatan.</p>
                             <label class="flex items-start gap-2 pt-1 cursor-pointer">
                                 <input type="checkbox" name="contract_agreed" required class="mt-0.5 rounded border-gray-300 text-blue-600">
                                 <span class="font-semibold text-gray-900">Saya telah membaca dan menyetujui kontrak sewa digital ini.</span>
@@ -178,7 +219,7 @@
                         </div>
 
                         <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-lg hover:bg-blue-700 transition">
-                            Ajukan Penyewaan Sekarang
+                            Kirim Pengajuan & Bukti Bayar
                         </button>
                     </form>
                 @endguest
@@ -187,55 +228,78 @@
         </div>
     </main>
 
-    <!-- Script Penghitung Biaya Langsung -->
+    <!-- Script Penghitung Biaya Real-Time -->
     <script>
         const pricePerDay = {{ $item->price_per_day }};
-        const rawDeposit = {{ $item->deposit }};
-        const isStudent = {{ (auth()->check() && auth()->user()->student_status === 'terverifikasi') ? 'true' : 'false' }};
-        const goodScore = {{ (auth()->check() && auth()->user()->trust_score >= 90) ? 'true' : 'false' }};
+        const adminFee = 2500;
 
         const startInput = document.getElementById('start_date');
         const endInput = document.getElementById('end_date');
+        const eventSelect = document.getElementById('event_id');
         const deliverySelect = document.getElementById('delivery_method');
-        const addressBox = document.getElementById('address_box');
+        const distanceInput = document.getElementById('distance_km');
+        const deliveryBox = document.getElementById('delivery_box');
+        const paymentSelect = document.getElementById('payment_method');
 
         function formatRp(num) {
             return 'Rp ' + num.toLocaleString('id-ID');
         }
 
+        // Rumus Ongkir: 0-1km = 6.000, >1-5km = 10.000, >5-10km = 16.000, >10km = +2.000/km
+        function getShippingCost(method, km) {
+            if (method === 'ambil_sendiri') return 0;
+            if (km <= 1) return 6000;
+            if (km <= 5) return 10000;
+            if (km <= 10) return 16000;
+            const extraKm = Math.ceil(km - 10);
+            return 16000 + (extraKm * 2000);
+        }
+
         function calculateCost() {
             if (!startInput || !endInput) return;
+
             const start = new Date(startInput.value);
             const end = new Date(endInput.value);
             let days = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
             if (isNaN(days) || days < 1) days = 1;
 
             const base = pricePerDay * days;
-            const discount = isStudent ? Math.round(base * 0.15) : 0;
-            const deposit = (isStudent && goodScore) ? Math.round(rawDeposit * 0.8) : rawDeposit;
 
-            let shipping = 0;
-            if (deliverySelect.value === 'diantar') shipping = 15000;
-            if (deliverySelect.value === 'gosend') shipping = 20000;
+            // Diskon Event
+            const selectedEvent = eventSelect.options[eventSelect.selectedIndex];
+            const discountPercent = parseInt(selectedEvent.getAttribute('data-discount')) || 0;
+            const discount = Math.round(base * (discountPercent / 100));
 
-            addressBox.classList.toggle('hidden', deliverySelect.value === 'ambil_sendiri');
+            // Ongkir
+            const isDelivered = deliverySelect.value === 'diantar';
+            deliveryBox.classList.toggle('hidden', !isDelivered);
+            const km = parseFloat(distanceInput.value) || 0;
+            const shipping = getShippingCost(deliverySelect.value, km);
 
-            const total = (base - discount) + deposit + shipping;
+            const total = (base - discount) + adminFee + shipping;
             const dp = Math.round(total * 0.5);
 
             document.getElementById('calc_days').innerText = days;
             document.getElementById('calc_base').innerText = formatRp(base);
             document.getElementById('calc_discount').innerText = '- ' + formatRp(discount);
-            document.getElementById('calc_deposit').innerText = formatRp(deposit);
             document.getElementById('calc_shipping').innerText = formatRp(shipping);
             document.getElementById('calc_total').innerText = formatRp(total);
             document.getElementById('calc_dp').innerText = formatRp(dp);
         }
 
+        if (paymentSelect) {
+            paymentSelect.addEventListener('change', () => {
+                document.getElementById('info_qris').classList.toggle('hidden', paymentSelect.value !== 'qris');
+                document.getElementById('info_transfer').classList.toggle('hidden', paymentSelect.value !== 'transfer');
+            });
+        }
+
         if (startInput) {
             startInput.addEventListener('change', calculateCost);
             endInput.addEventListener('change', calculateCost);
+            eventSelect.addEventListener('change', calculateCost);
             deliverySelect.addEventListener('change', calculateCost);
+            distanceInput.addEventListener('input', calculateCost);
             calculateCost();
         }
     </script>
