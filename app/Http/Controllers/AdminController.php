@@ -23,9 +23,7 @@ class AdminController extends Controller
     {
         $this->checkAdmin();
 
-        $usersToVerify = User::where('ktp_status', 'menunggu')
-            ->orWhere('student_status', 'menunggu')
-            ->get();
+        $usersToVerify = User::where('ktp_status', 'menunggu')->get();
 
         $pendingItems = Item::with(['category', 'owner'])
             ->where('status', 'menunggu_persetujuan')
@@ -52,13 +50,6 @@ class AdminController extends Controller
         $this->checkAdmin();
         $user->update(['ktp_status' => $request->status]);
         return back()->with('success', "Status KTP milik {$user->name} diubah menjadi {$request->status}.");
-    }
-
-    public function verifyStudent(Request $request, User $user)
-    {
-        $this->checkAdmin();
-        $user->update(['student_status' => $request->status]);
-        return back()->with('success', "Status Mahasiswa milik {$user->name} diubah menjadi {$request->status}.");
     }
 
     public function approveItem(Request $request, Item $item)

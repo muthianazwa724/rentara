@@ -12,13 +12,19 @@ class CatalogController extends Controller
     {
         $categories = Category::all();
 
-        // Hanya tampilkan barang yang sudah disetujui Admin (status: tersedia)
-        $query = Item::with(['category', 'owner'])->where('status', 'tersedia');
+        $query = Item::with(['category', 'owner'])
+            ->where('status', 'tersedia');
 
+        // Filter berdasarkan kata kunci pencarian
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
         }
 
+        // Filter berdasarkan kategori yang dipilih
         if ($request->filled('category')) {
             $query->where('category_id', $request->category);
         }

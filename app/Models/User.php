@@ -16,6 +16,9 @@ class User extends Authenticatable
         'password',
         'role',
         'phone',
+        'bank_name',
+        'bank_account_number',
+        'bank_account_name',
         'ktp_name',
         'ktp_photo',
         'ktp_selfie',
@@ -38,13 +41,13 @@ class User extends Authenticatable
         ];
     }
 
-    public function loans()
-    {
-        return $this->hasMany(Loan::class);
-    }
-
     public function items()
     {
         return $this->hasMany(Item::class);
+    }
+
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
     }
 }

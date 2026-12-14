@@ -5,6 +5,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserItemController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\VerificationController;
 use App\Models\Item;
 use App\Models\Loan;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'index'])->name('home');
 Route::get('/barang/{item}', [LoanController::class, 'show'])->name('items.show');
+Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 
 Route::get('/dashboard', function () {
     if (auth()->user()->role === 'admin') {
@@ -31,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/pesan', [ChatController::class, 'index'])->name('chat.index');
+    Route::post('/pesan', [ChatController::class, 'store'])->name('chat.store');
 
     // Proses Pengajuan Sewa (User sebagai Penyewa)
     Route::post('/barang/{item}/sewa', [LoanController::class, 'store'])->name('loans.store');

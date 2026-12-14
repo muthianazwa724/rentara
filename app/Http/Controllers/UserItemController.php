@@ -29,8 +29,21 @@ class UserItemController extends Controller
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:categories,id',
             'price_per_day' => 'required|integer|min:1000',
+            'stock' => 'required|integer|min:1|max:100',
             'description' => 'nullable|string',
+            'latitude' => 'required|numeric',
+            'longitude' => 'required|numeric',
+            'bank_name' => 'required|string|max:50',
+            'bank_account_number' => 'required|string|max:50',
+            'bank_account_name' => 'required|string|max:100',
             'image' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        // Simpan atau perbarui rekening pencairan dana milik penyedia barang
+        $user->update([
+            'bank_name' => $request->bank_name,
+            'bank_account_number' => $request->bank_account_number,
+            'bank_account_name' => $request->bank_account_name,
         ]);
 
         $imagePath = $request->file('image')->store('items', 'public');
@@ -40,11 +53,14 @@ class UserItemController extends Controller
             'category_id' => $request->category_id,
             'name' => $request->name,
             'description' => $request->description,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
             'image' => $imagePath,
             'price_per_day' => $request->price_per_day,
+            'stock' => $request->stock,
             'deposit' => 0,
             'status' => 'menunggu_persetujuan',
-            'is_student_special' => $request->has('is_student_special'),
+            'is_student_special' => false,
         ]);
 
         return redirect()->route('dashboard')
