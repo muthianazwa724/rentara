@@ -1,3 +1,31 @@
+@php
+    $escalatedUsers = collect();
+    if (Auth::check() && Auth::user()->role === 'admin' && class_exists(\App\Models\Message::class)) {
+        $adminId = Auth::id();
+        $csSenderIds = \App\Models\Message::where('is_cs', true)
+            ->where('sender_id', '!=', $adminId)
+            ->distinct()
+            ->pluck('sender_id');
+
+        $waitingIds = [];
+        foreach ($csSenderIds as $uid) {
+            $lastAdminReply = \App\Models\Message::where('is_cs', true)
+                ->where('sender_id', $adminId)
+                ->where('receiver_id', $uid)
+                ->orderByDesc('id')
+                ->first();
+
+            if ($lastAdminReply && str_contains($lastAdminReply->message, 'Admin CS Manusia')) {
+                $waitingIds[] = $uid;
+            }
+        }
+
+        if (!empty($waitingIds)) {
+            $escalatedUsers = \App\Models\User::whereIn('id', $waitingIds)->get();
+        }
+    }
+@endphp
+
 <x-app-layout>
     <div x-data="{ activeTab: 'semua' }" class="pb-16">
 
@@ -16,14 +44,21 @@
                         Panel Persetujuan & Kontrol 🛡️
                     </h1>
                     <p class="text-slate-300 text-xs sm:text-sm mt-1">
-                        Kelola promo event, validasi KTP pengguna, kurasi barang sewaan, hingga pantau transaksi aktif dalam satu layar.
+                        Kelola promo event, validasi KTP pengguna, kurasi barang sewaan, hingga pantau transaksi & rekening pencairan pemilik dalam satu layar.
                     </p>
                 </div>
 
                 <div class="flex items-center gap-2.5">
                     @if(Route::has('chat.index'))
-                        <a href="{{ route('chat.index', ['tab' => 'cs']) }}" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md transition flex items-center gap-2">
-                            <span>🎧</span> Buka Inbox CS
+                        <a href="{{ route('chat.index', ['tab' => 'cs']) }}"
+                           class="px-4 py-2.5 rounded-2xl text-xs font-extrabold transition flex items-center gap-2 {{ $escalatedUsers->isNotEmpty() ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/30 animate-pulse' : 'bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-white' }}">
+                            <span>🎧</span>
+                            <span>Buka Inbox CS</span>
+                            @if($escalatedUsers->isNotEmpty())
+                                <span class="bg-white text-rose-700 text-[11px] font-black px-2 py-0.5 rounded-full">
+                                    {{ $escalatedUsers->count() }}
+                                </span>
+                            @endif
                         </a>
                     @endif
                     <a href="{{ route('home') }}" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/30 transition">
@@ -33,7 +68,7 @@
             </div>
         </div>
 
-        <!-- 4 Kartu Statistik Interaktif (Mengambang di Atas Hero) -->
+        <!-- 4 Kartu Statistik Interaktif -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <button type="button" @click="activeTab = activeTab === 'transaksi' ? 'semua' : 'transaksi'"
@@ -118,6 +153,34 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-8">
 
+            <!-- Banner Notifikasi Eskalasi CS Manusia -->
+            @if($escalatedUsers->isNotEmpty() && Route::has('chat.index'))
+                <div class="bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 text-white p-5 rounded-3xl shadow-xl shadow-rose-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-3.5">
+                        <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl animate-bounce">
+                            🚨
+                        </div>
+                        <div>
+                            <p class="font-extrabold text-sm sm:text-base">
+                                {{ $escalatedUsers->count() }} Percakapan CS Dialihkan ke Admin Manusia!
+                            </p>
+                            <p class="text-xs text-rose-100 mt-0.5">
+                                Asisten AI telah meneruskan chat dari <strong>{{ $escalatedUsers->pluck('name')->join(', ') }}</strong> karena membutuhkan penanganan langsung Admin.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        @foreach($escalatedUsers as $escUser)
+                            <a href="{{ route('chat.index', ['tab' => 'cs', 'user_id' => $escUser->id]) }}"
+                               class="px-4 py-2 rounded-xl bg-white text-rose-700 hover:bg-rose-50 text-xs font-extrabold shadow-sm transition">
+                                💬 Balas {{ $escUser->name }} →
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <!-- Alert Notifikasi -->
             @if(session('success'))
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-4 rounded-2xl text-sm font-bold flex items-center gap-3 shadow-sm">
@@ -133,7 +196,7 @@
                 </div>
             @endif
 
-            <!-- 1. Transaksi Penyewaan Aktif (Ditaruh paling atas karena paling sering dicek) -->
+            <!-- 1. Transaksi Penyewaan Aktif -->
             <div x-show="activeTab === 'semua' || activeTab === 'transaksi'" x-transition class="bg-white/95 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg shadow-slate-900/5 border border-slate-200/80">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                     <div>
@@ -141,7 +204,7 @@
                             <span>📦</span> Transaksi Penyewaan Aktif
                             <span class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">{{ $pendingLoans->count() }}</span>
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Verifikasi bukti bayar, serahkan unit sewaan, dan selesaikan transaksi</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Verifikasi bukti bayar, cek rekening penyedia barang untuk transfer dana sewa, dan selesaikan transaksi</p>
                     </div>
                 </div>
 
@@ -157,7 +220,7 @@
                             <thead class="bg-slate-900 text-slate-200 text-xs uppercase tracking-wider">
                                 <tr>
                                     <th class="p-4">Penyewa</th>
-                                    <th class="p-4">Barang & Rekening Pemilik</th>
+                                    <th class="p-4">Barang & Rekening Penyedia</th>
                                     <th class="p-4">Jadwal & Pengiriman</th>
                                     <th class="p-4">Total & Bukti Bayar</th>
                                     <th class="p-4">Status</th>
@@ -166,6 +229,10 @@
                             </thead>
                             <tbody class="divide-y divide-slate-100 bg-white">
                                 @foreach($pendingLoans as $loan)
+                                    @php
+                                        $owner = $loan->item->owner ?? null;
+                                        $ownerPayout = max(0, ($loan->total_price ?? 0) - 2500);
+                                    @endphp
                                     <tr class="hover:bg-indigo-50/30 transition">
                                         <td class="p-4">
                                             <div class="flex items-center gap-2.5">
@@ -184,11 +251,35 @@
                                                 <span class="ml-1 text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">{{ $loan->quantity }} unit</span>
                                             </div>
                                             <div class="text-xs text-slate-500 mt-1">
-                                                Pemilik: <strong class="text-slate-700">{{ $loan->item->owner->name ?? 'Rentara' }}</strong>
+                                                Penyedia: <strong class="text-slate-800">{{ $owner->name ?? 'Rentara Official' }}</strong>
+                                                @if($owner && $owner->phone)
+                                                    <span class="text-slate-400">({{ $owner->phone }})</span>
+                                                @endif
                                             </div>
-                                            @if($loan->item->owner && $loan->item->owner->bank_account_number)
-                                                <div class="text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-100 px-2.5 py-1.5 rounded-xl mt-1.5 inline-block">
-                                                    🏦 <strong>{{ $loan->item->owner->bank_name }}</strong> {{ $loan->item->owner->bank_account_number }} <span class="text-indigo-600">(a.n. {{ $loan->item->owner->bank_account_name }})</span>
+
+                                            <!-- Kartu Rekening Penyedia Barang -->
+                                            @if($owner && ($owner->bank_account_number || $owner->bank_name))
+                                                <div class="mt-2 p-2.5 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs space-y-1 max-w-xs">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <span class="font-extrabold text-indigo-900">
+                                                            🏦 {{ strtoupper($owner->bank_name ?? 'BANK') }}: <span class="select-all">{{ $owner->bank_account_number }}</span>
+                                                        </span>
+                                                        <button type="button"
+                                                                onclick="navigator.clipboard.writeText('{{ $owner->bank_account_number }}'); this.innerText='Tersalin!'; setTimeout(() => this.innerText='Salin', 1500);"
+                                                                class="text-[10px] font-extrabold bg-white text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md hover:bg-indigo-600 hover:text-white transition">
+                                                            Salin
+                                                        </button>
+                                                    </div>
+                                                    <p class="text-[11px] text-indigo-700">
+                                                        a.n. <strong>{{ $owner->bank_account_name ?? $owner->name }}</strong>
+                                                    </p>
+                                                    <p class="text-[11px] font-bold text-emerald-700 pt-0.5 border-t border-indigo-200/60">
+                                                        💸 Hak Penyedia: Rp {{ number_format($ownerPayout, 0, ',', '.') }}
+                                                    </p>
+                                                </div>
+                                            @else
+                                                <div class="mt-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800 inline-block">
+                                                    ⚠️ Penyedia belum mengisi nomor rekening
                                                 </div>
                                             @endif
                                         </td>
@@ -346,7 +437,7 @@
                         <span>✨</span> Pengajuan Barang Sewaan Baru
                         <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">{{ $pendingItems->count() }}</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Kurasi kelayakan foto, harga sewa, stok, serta rekening pemilik barang sebelum ditayangkan</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Kurasi kelayakan foto, harga sewa, stok, serta rekening penyedia barang sebelum ditayangkan</p>
                 </div>
 
                 @if($pendingItems->isEmpty())
@@ -370,14 +461,18 @@
                                             <span class="text-[11px] font-extrabold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-lg">{{ $item->category->name }}</span>
                                         </div>
                                         <p class="text-xs text-slate-500 mt-1">
-                                            Pemilik: <strong class="text-slate-800">{{ $item->owner->name ?? 'Sistem' }}</strong> • Stok: <strong class="text-slate-800">{{ $item->stock }} unit</strong>
+                                            Penyedia: <strong class="text-slate-800">{{ $item->owner->name ?? 'Sistem' }}</strong> • Stok: <strong class="text-slate-800">{{ $item->stock }} unit</strong>
                                         </p>
                                         <p class="text-sm font-extrabold text-emerald-700 mt-1">
                                             Rp {{ number_format($item->price_per_day, 0, ',', '.') }} <span class="text-xs font-normal text-slate-500">/ hari</span>
                                         </p>
-                                        @if($item->owner && $item->owner->bank_account_number)
-                                            <p class="text-xs text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg mt-1.5 inline-block">
-                                                🏦 Rekening: <strong>{{ $item->owner->bank_name }}</strong> {{ $item->owner->bank_account_number }} (a.n. {{ $item->owner->bank_account_name }})
+                                        @if($item->owner && ($item->owner->bank_account_number || $item->owner->bank_name))
+                                            <p class="text-xs text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg mt-1.5 inline-block">
+                                                🏦 Rekening Penyedia: <strong>{{ strtoupper($item->owner->bank_name ?? 'BANK') }}</strong> {{ $item->owner->bank_account_number }} (a.n. {{ $item->owner->bank_account_name ?? $item->owner->name }})
+                                            </p>
+                                        @else
+                                            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg mt-1.5 inline-block">
+                                                ⚠️ Rekening penyedia belum diisi
                                             </p>
                                         @endif
                                     </div>
@@ -459,7 +554,7 @@
                         <span>🗂️</span> Semua Barang Terdaftar
                         <span class="text-xs font-extrabold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">{{ $allItems->count() }}</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Daftar lengkap seluruh inventaris barang yang terdaftar di platform Rentara</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Daftar lengkap seluruh inventaris barang beserta rekening penyedianya</p>
                 </div>
 
                 @if($allItems->isEmpty())
@@ -470,7 +565,7 @@
                             <thead class="bg-slate-900 text-slate-200 text-xs uppercase tracking-wider">
                                 <tr>
                                     <th class="p-4">Nama Barang</th>
-                                    <th class="p-4">Pemilik</th>
+                                    <th class="p-4">Penyedia & Rekening</th>
                                     <th class="p-4">Kategori</th>
                                     <th class="p-4">Tarif/Hari</th>
                                     <th class="p-4">Stok</th>
@@ -482,7 +577,16 @@
                                 @foreach($allItems as $item)
                                     <tr class="hover:bg-slate-50 transition">
                                         <td class="p-4 font-extrabold text-slate-900">{{ $item->name }}</td>
-                                        <td class="p-4 text-slate-600">{{ $item->owner->name ?? 'Sistem' }}</td>
+                                        <td class="p-4">
+                                            <p class="font-bold text-slate-800 text-xs">{{ $item->owner->name ?? 'Rentara Official' }}</p>
+                                            @if($item->owner && ($item->owner->bank_account_number || $item->owner->bank_name))
+                                                <p class="text-[11px] text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md mt-1 inline-block">
+                                                    🏦 {{ strtoupper($item->owner->bank_name ?? 'BANK') }} {{ $item->owner->bank_account_number }} (a.n. {{ $item->owner->bank_account_name ?? $item->owner->name }})
+                                                </p>
+                                            @else
+                                                <p class="text-[11px] text-slate-400 mt-0.5">Belum ada rekening</p>
+                                            @endif
+                                        </td>
                                         <td class="p-4">
                                             <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg">
                                                 {{ $item->category->name }}

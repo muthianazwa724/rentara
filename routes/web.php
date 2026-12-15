@@ -67,4 +67,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/events/{event}', [AdminController::class, 'destroyEvent'])->name('admin.events.destroy');
 });
 
+Route::middleware(['auth'])->group(function () {
+    // Route chat yang sudah ada...
+    Route::post('/pesan/faq', [\App\Http\Controllers\ChatController::class, 'storeFaq'])->name('chat.faq.store');
+    Route::put('/pesan/faq/{faq}', [\App\Http\Controllers\ChatController::class, 'updateFaq'])->name('chat.faq.update');
+    Route::delete('/pesan/faq/{faq}', [\App\Http\Controllers\ChatController::class, 'destroyFaq'])->name('chat.faq.destroy');
+});
+
 require __DIR__.'/auth.php';

@@ -3,9 +3,12 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             <!-- Brand Rentara -->
             <div class="md:col-span-2 space-y-3">
-                <a href="{{ route('home') }}" class="flex items-center space-x-2.5">
-                    <span class="bg-blue-600 text-white font-bold text-xl px-2.5 py-1 rounded-lg">R</span>
-                    <span class="font-bold text-xl text-white tracking-tight">Rentara</span>
+                <a href="{{ route('home') }}" class="flex items-center space-x-3 group w-fit">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
+                        <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
+                             class="w-full h-full object-cover scale-150">
+                    </div>
+                    <span class="font-extrabold text-2xl text-white tracking-tight">Rentara<span class="text-indigo-400">.</span></span>
                 </a>
                 <p class="text-sm text-slate-400 max-w-md leading-relaxed">
                     Platform penyewaan barang peer-to-peer (C2C) yang aman, transparan, dan terverifikasi. Sewa kebutuhan harian hingga acara spesial tanpa perlu membeli mahal.

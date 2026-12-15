@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $item->name }} — Rentara ✨</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-rentara.png') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,11 +36,12 @@
         <!-- Floating Glassmorphism Navbar -->
         <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 transition-all">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-indigo-500/25 group-hover:scale-105 group-hover:rotate-3 transition-transform">
-                        R
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
+                        <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
+                             class="w-full h-full object-cover scale-150">
                     </div>
-                    <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
+                    <span class="font-extrabold text-2xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
                         Rentara<span class="text-indigo-600">.</span>
                     </span>
                 </a>
