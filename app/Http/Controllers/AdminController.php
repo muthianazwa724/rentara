@@ -30,6 +30,11 @@ class AdminController extends Controller
             ->latest()
             ->get();
 
+        $pendingPromotions = Item::with(['category', 'owner'])
+            ->where('promotion_status', 'menunggu')
+            ->latest()
+            ->get();
+
         $allItems = Item::with(['category', 'owner'])
             ->where('status', '!=', 'menunggu_persetujuan')
             ->latest()
@@ -42,7 +47,7 @@ class AdminController extends Controller
 
         $events = Event::latest()->get();
 
-        return view('admin.dashboard', compact('usersToVerify', 'pendingItems', 'allItems', 'pendingLoans', 'events'));
+        return view('admin.dashboard', compact('usersToVerify', 'pendingItems', 'pendingPromotions', 'allItems', 'pendingLoans', 'events'));
     }
 
     public function verifyKtp(Request $request, User $user)
@@ -67,6 +72,29 @@ class AdminController extends Controller
 
         $item->update(['status' => $request->status]);
         return back()->with('success', "Barang '{$item->name}' telah diubah statusnya menjadi {$request->status}.");
+    }
+
+    public function approvePromotion(Request $request, Item $item)
+    {
+        $this->checkAdmin();
+
+        $request->validate([
+            'status' => 'required|in:aktif,ditolak',
+        ]);
+
+        if ($request->status === 'aktif') {
+            $item->update([
+                'promotion_status' => 'aktif',
+                'promoted_until' => now()->addDays(7),
+            ]);
+            return back()->with('success', "Iklan promosi untuk '{$item->name}' resmi AKTIF selama 7 hari ke depan!");
+        }
+
+        $item->update([
+            'promotion_status' => 'ditolak',
+            'promoted_until' => null,
+        ]);
+        return back()->with('success', "Pengajuan promosi untuk '{$item->name}' ditolak.");
     }
 
     public function destroyItem(Item $item)
@@ -111,7 +139,6 @@ class AdminController extends Controller
         return back()->with('success', "Status transaksi sewa #{$loan->id} diperbarui menjadi {$request->status}.");
     }
 
-    // Tambah Diskon Event Baru
     public function storeEvent(Request $request)
     {
         $this->checkAdmin();
@@ -130,7 +157,6 @@ class AdminController extends Controller
         return back()->with('success', "Diskon Event '{$request->name}' ({$request->discount_percent}%) berhasil ditambahkan!");
     }
 
-    // Hapus Diskon Event
     public function destroyEvent(Event $event)
     {
         $this->checkAdmin();

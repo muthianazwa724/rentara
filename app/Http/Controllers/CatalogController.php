@@ -29,7 +29,11 @@ class CatalogController extends Controller
             $query->where('category_id', $request->category);
         }
 
-        $items = $query->latest()->get();
+        // Prioritaskan barang yang sedang aktif dipromosikan di urutan teratas
+        $items = $query
+            ->orderByRaw("CASE WHEN promotion_status = 'aktif' AND promoted_until > NOW() THEN 0 ELSE 1 END")
+            ->latest()
+            ->get();
 
         return view('welcome', compact('items', 'categories'));
     }

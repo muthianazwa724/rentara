@@ -19,7 +19,7 @@
                             Halo, {{ Auth::user()->name }}! 👋
                         </h1>
                         <p class="text-slate-300 text-xs sm:text-sm mt-0.5">
-                            Pantau penyewaan aktif, skor kepercayaan, dan barang yang kamu sewakan di sini.
+                            Pantau penyewaan aktif, pesanan masuk, skor kepercayaan, dan barang yang kamu sewakan di sini.
                         </p>
                     </div>
                 </div>
@@ -99,16 +99,16 @@
                     <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $myLoans->count() }} <span class="text-xs font-semibold text-slate-400">Transaksi</span></p>
                 </button>
 
-                <!-- Kartu 4: Etalase Barang Milik Saya -->
-                <button type="button" @click="activeTab = activeTab === 'etalase' ? 'semua' : 'etalase'"
-                        :class="activeTab === 'etalase' ? 'ring-2 ring-emerald-500 bg-white' : 'bg-white/95 hover:-translate-y-1'"
+                <!-- Kartu 4: Pesanan Masuk & Barang Disewakan -->
+                <button type="button" @click="activeTab = activeTab === 'masuk' ? 'semua' : 'masuk'"
+                        :class="activeTab === 'masuk' ? 'ring-2 ring-emerald-500 bg-white' : 'bg-white/95 hover:-translate-y-1'"
                         class="text-left backdrop-blur-xl p-5 rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-200/80 transition-all">
                     <div class="flex items-center justify-between">
-                        <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">📦</span>
+                        <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">💰</span>
                         <span class="text-[11px] font-extrabold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">Pemilik</span>
                     </div>
-                    <p class="text-xs font-semibold text-slate-400 mt-3">Barang Disewakan</p>
-                    <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $myItems->count() }} <span class="text-xs font-semibold text-slate-400">Produk</span></p>
+                    <p class="text-xs font-semibold text-slate-400 mt-3">Barang Disewa Orang</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ $incomingLoans->count() }} <span class="text-xs font-semibold text-slate-400">Pesanan</span></p>
                 </button>
             </div>
 
@@ -123,6 +123,11 @@
                         :class="activeTab === 'sewa' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300'"
                         class="shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition">
                     🛍️ Riwayat Penyewaan Saya ({{ $myLoans->count() }})
+                </button>
+                <button type="button" @click="activeTab = 'masuk'"
+                        :class="activeTab === 'masuk' ? 'bg-fuchsia-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-fuchsia-300'"
+                        class="shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition">
+                    💰 Pesanan Masuk Barang Saya ({{ $incomingLoans->count() }})
                 </button>
                 <button type="button" @click="activeTab = 'etalase'"
                         :class="activeTab === 'etalase' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-emerald-300'"
@@ -224,7 +229,107 @@
                 @endif
             </div>
 
-            <!-- Bagian 2: Barang Milik Saya yang Disewakan -->
+            <!-- Bagian 2: Riwayat Barang Milik Saya yang Disewa Orang -->
+            <div x-show="activeTab === 'semua' || activeTab === 'masuk'" x-transition class="bg-white/95 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg shadow-slate-900/5 border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                            <span>💰</span> Riwayat Barang Milik Saya yang Disewa
+                            <span class="text-xs font-extrabold bg-fuchsia-100 text-fuchsia-700 px-2.5 py-0.5 rounded-full">{{ $incomingLoans->count() }}</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Daftar transaksi penyewaan yang masuk untuk barang-barang milikmu</p>
+                    </div>
+                </div>
+
+                @if($incomingLoans->isEmpty())
+                    <div class="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-10 text-center">
+                        <span class="text-4xl block mb-2">📭</span>
+                        <h4 class="font-extrabold text-slate-800 text-sm">Belum ada yang menyewa barangmu</h4>
+                        <p class="text-xs text-slate-500 mt-1">Jika ada pengguna lain yang menyewa produkmu, riwayat transaksinya akan muncul di sini.</p>
+                    </div>
+                @else
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200/80">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-900 text-slate-200 text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-4">Penyewa</th>
+                                    <th class="p-4">Barang Disewa</th>
+                                    <th class="p-4">Jadwal & Pengiriman</th>
+                                    <th class="p-4">Estimasi Pendapatan (Bersih)</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4">Kontak</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                @foreach($incomingLoans as $loan)
+                                    @php
+                                        $badgeStyle = match($loan->status) {
+                                            'selesai' => 'bg-emerald-100 text-emerald-800',
+                                            'ditolak' => 'bg-rose-100 text-rose-800',
+                                            'sedang_disewa' => 'bg-indigo-100 text-indigo-800',
+                                            'disetujui' => 'bg-blue-100 text-blue-800',
+                                            default => 'bg-amber-100 text-amber-800',
+                                        };
+                                        $adminCommission = $loan->admin_fee ?? (int) round(($loan->base_price ?? 0) * 0.07);
+                                        $ownerIncome = max(0, ($loan->total_price ?? 0) - $adminCommission);
+                                    @endphp
+                                    <tr class="hover:bg-fuchsia-50/30 transition">
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="w-8 h-8 rounded-full bg-fuchsia-100 text-fuchsia-700 font-extrabold text-xs flex items-center justify-center uppercase">
+                                                    {{ substr($loan->user->name ?? 'U', 0, 1) }}
+                                                </span>
+                                                <div>
+                                                    <p class="font-extrabold text-slate-900 text-xs sm:text-sm">{{ $loan->user->name ?? 'Pengguna' }}</p>
+                                                    <p class="text-[11px] text-slate-400">{{ $loan->user->phone ?? $loan->user->email }}</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4">
+                                            <div class="font-extrabold text-slate-900">{{ $loan->item->name }}</div>
+                                            @if(isset($loan->quantity))
+                                                <span class="text-xs text-slate-500">Jumlah: <strong>{{ $loan->quantity }} unit</strong></span>
+                                            @endif
+                                        </td>
+                                        <td class="p-4 text-xs">
+                                            <div class="font-semibold text-slate-700">🗓️ {{ $loan->start_date }} s/d {{ $loan->end_date }}</div>
+                                            @if(isset($loan->delivery_method))
+                                                <div class="text-slate-500 capitalize mt-0.5">
+                                                    🚚 {{ str_replace('_', ' ', $loan->delivery_method) }}
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td class="p-4">
+                                            <div class="font-extrabold text-emerald-700">
+                                                Rp {{ number_format($ownerIncome, 0, ',', '.') }}
+                                            </div>
+                                            <span class="text-[10px] text-slate-400">Potongan komisi 7%: Rp {{ number_format($adminCommission, 0, ',', '.') }}</span>
+                                        </td>
+                                        <td class="p-4">
+                                            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold capitalize {{ $badgeStyle }}">
+                                                {{ str_replace('_', ' ', $loan->status) }}
+                                            </span>
+                                        </td>
+                                        <td class="p-4">
+                                            @if(Route::has('chat.index') && $loan->user)
+                                                <a href="{{ route('chat.index', ['user_id' => $loan->user->id]) }}" class="text-xs font-extrabold text-indigo-600 hover:text-indigo-800 hover:underline">
+                                                    💬 Chat Penyewa →
+                                                </a>
+                                            @else
+                                                <a href="{{ route('items.show', $loan->item) }}" class="text-xs font-extrabold text-slate-600 hover:underline">
+                                                    Detail →
+                                                </a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Bagian 3: Barang Milik Saya yang Disewakan -->
             <div x-show="activeTab === 'semua' || activeTab === 'etalase'" x-transition class="bg-white/95 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg shadow-slate-900/5 border border-slate-200/80">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                     <div>
@@ -232,7 +337,7 @@
                             <span>📦</span> Barang Milik Saya yang Disewakan
                             <span class="text-xs font-extrabold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">{{ $myItems->count() }}</span>
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Kelola daftar barang pribadimu yang menghasilkan cuan di Rentara</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Kelola daftar barang pribadimu serta promosikan barang agar tampil paling atas</p>
                     </div>
                     <a href="{{ route('user.items.create') }}" class="self-start sm:self-auto px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition">
                         + Tambah Barang Baru
@@ -251,7 +356,7 @@
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         @foreach($myItems as $item)
-                            <div class="border border-slate-200/80 bg-slate-50/50 rounded-3xl overflow-hidden flex flex-col justify-between hover:shadow-md hover:border-indigo-200 transition">
+                            <div class="border {{ $item->isPromoted() ? 'border-amber-400 ring-2 ring-amber-400/20' : 'border-slate-200/80' }} bg-slate-50/50 rounded-3xl overflow-hidden flex flex-col justify-between hover:shadow-md hover:border-indigo-200 transition">
                                 <div>
                                     <div class="h-40 bg-slate-200 relative overflow-hidden">
                                         @if($item->image)
@@ -279,17 +384,52 @@
                                     </div>
                                 </div>
 
-                                <div class="px-5 pb-5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 bg-white">
-                                    <a href="{{ route('user.items.edit', $item) }}" class="bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
-                                        ✏️ Edit Barang
-                                    </a>
-                                    <form action="{{ route('user.items.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                <div class="px-5 pb-5 pt-3 border-t border-slate-200/70 space-y-2.5 bg-white">
+                                    <!-- Fitur Ads / Promosi Barang (Rp 10.000 / 7 Hari) -->
+                                    @if($item->status === 'tersedia')
+                                        @if($item->isPromoted())
+                                            <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between">
+                                                <span>⭐ Sedang Dipromosikan</span>
+                                                <span>s/d {{ $item->promoted_until->format('d M Y') }}</span>
+                                            </div>
+                                        @elseif($item->promotion_status === 'menunggu')
+                                            <div class="bg-indigo-50 border border-indigo-200 text-indigo-700 px-3 py-2 rounded-xl text-[11px] font-bold text-center">
+                                                ⏳ Pembayaran Iklan Sedang Diverifikasi Admin
+                                            </div>
+                                        @else
+                                            <div x-data="{ openPromo: false }">
+                                                <button type="button" @click="openPromo = !openPromo"
+                                                        class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white text-xs font-extrabold py-2 px-3 rounded-xl shadow-sm transition">
+                                                    🚀 Promosikan Barang (Rp 10.000 / 7 Hari)
+                                                </button>
+
+                                                <form x-show="openPromo" x-transition action="{{ route('user.items.promote', $item) }}" method="POST" enctype="multipart/form-data"
+                                                      class="mt-2.5 p-3 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-2 text-xs">
+                                                    @csrf
+                                                    <p class="font-extrabold text-amber-950">Tampil Paling Atas Selama 7 Hari!</p>
+                                                    <p class="text-[11px] text-amber-800">Transfer <strong>Rp 10.000</strong> via QRIS/BCA <strong>7123-4567-8900</strong> a.n. Admin Rentara, lalu unggah buktinya:</p>
+                                                    <input type="file" name="promotion_proof" accept="image/*" required
+                                                           class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-amber-600 file:text-white">
+                                                    <button type="submit" class="w-full bg-slate-900 text-white font-extrabold py-2 rounded-xl hover:bg-indigo-600 transition">
+                                                        Kirim Bukti Pembayaran Iklan
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @endif
+                                    @endif
+
+                                    <div class="flex items-center justify-between gap-2 pt-1">
+                                        <a href="{{ route('user.items.edit', $item) }}" class="bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
+                                            ✏️ Edit Barang
+                                        </a>
+                                        <form action="{{ route('user.items.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach

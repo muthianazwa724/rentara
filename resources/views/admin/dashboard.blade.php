@@ -44,7 +44,7 @@
                         Panel Persetujuan & Kontrol 🛡️
                     </h1>
                     <p class="text-slate-300 text-xs sm:text-sm mt-1">
-                        Kelola promo event, validasi KTP pengguna, kurasi barang sewaan, hingga pantau transaksi & rekening pencairan pemilik dalam satu layar.
+                        Kelola promo event, validasi KTP pengguna, kurasi barang & iklan promosi, hingga pantau transaksi & rekening pencairan pemilik dalam satu layar.
                     </p>
                 </div>
 
@@ -98,10 +98,10 @@
                         class="text-left backdrop-blur-xl p-5 rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-200/80 transition-all">
                     <div class="flex items-center justify-between">
                         <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">✨</span>
-                        <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Kurasi Baru</span>
+                        <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Barang & Ads</span>
                     </div>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">{{ $pendingItems->count() }}</p>
-                    <p class="text-xs font-semibold text-slate-500 mt-0.5">Pengajuan Barang</p>
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">{{ $pendingItems->count() + $pendingPromotions->count() }}</p>
+                    <p class="text-xs font-semibold text-slate-500 mt-0.5">Kurasi Barang & Iklan</p>
                 </button>
 
                 <button type="button" @click="activeTab = activeTab === 'event' ? 'semua' : 'event'"
@@ -136,7 +136,7 @@
                 <button type="button" @click="activeTab = 'barang'"
                         :class="activeTab === 'barang' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-emerald-300'"
                         class="shrink-0 px-4 py-2 rounded-full text-xs font-extrabold transition">
-                    ✨ Barang Baru ({{ $pendingItems->count() }})
+                    ✨ Barang & Ads ({{ $pendingItems->count() + $pendingPromotions->count() }})
                 </button>
                 <button type="button" @click="activeTab = 'event'"
                         :class="activeTab === 'event' ? 'bg-fuchsia-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:border-fuchsia-300'"
@@ -204,7 +204,7 @@
                             <span>📦</span> Transaksi Penyewaan Aktif
                             <span class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">{{ $pendingLoans->count() }}</span>
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Verifikasi bukti bayar, cek rekening penyedia barang untuk transfer dana sewa, dan selesaikan transaksi</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Verifikasi bukti bayar, cek rekening penyedia barang untuk transfer dana sewa (setelah potongan komisi 7%), dan selesaikan transaksi</p>
                     </div>
                 </div>
 
@@ -231,7 +231,8 @@
                                 @foreach($pendingLoans as $loan)
                                     @php
                                         $owner = $loan->item->owner ?? null;
-                                        $ownerPayout = max(0, ($loan->total_price ?? 0) - 2500);
+                                        $adminCommission = $loan->admin_fee ?? (int) round(($loan->base_price ?? 0) * 0.07);
+                                        $ownerPayout = max(0, ($loan->total_price ?? 0) - $adminCommission);
                                     @endphp
                                     <tr class="hover:bg-indigo-50/30 transition">
                                         <td class="p-4">
@@ -275,6 +276,7 @@
                                                     </p>
                                                     <p class="text-[11px] font-bold text-emerald-700 pt-0.5 border-t border-indigo-200/60">
                                                         💸 Hak Penyedia: Rp {{ number_format($ownerPayout, 0, ',', '.') }}
+                                                        <span class="block text-[10px] font-normal text-slate-500">(Komisi Rentara 7%: Rp {{ number_format($adminCommission, 0, ',', '.') }})</span>
                                                     </p>
                                                 </div>
                                             @else
@@ -500,6 +502,64 @@
                 @endif
             </div>
 
+            <!-- 3B. Pengajuan Iklan Promosi Barang (Ads Rp 10.000 / 7 Hari) -->
+            <div x-show="activeTab === 'semua' || activeTab === 'barang'" x-transition class="bg-white/95 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg shadow-slate-900/5 border border-amber-200/80">
+                <div class="mb-5">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>🚀</span> Pengajuan Iklan Promosi Barang (Ads)
+                        <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">{{ $pendingPromotions->count() }}</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Verifikasi pembayaran iklan Rp 10.000 untuk menayangkan barang di posisi teratas selama 7 hari</p>
+                </div>
+
+                @if($pendingPromotions->isEmpty())
+                    <div class="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center">
+                        <p class="text-sm font-bold text-slate-700">Belum ada pengajuan promosi iklan baru</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Jika penyedia barang mengajukan iklan promosi Rp 10.000 / 7 hari, bukti transfernya akan muncul di sini.</p>
+                    </div>
+                @else
+                    <div class="space-y-4">
+                        @foreach($pendingPromotions as $promoItem)
+                            <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div class="flex gap-4 items-center">
+                                    @if($promoItem->image)
+                                        <img src="{{ asset('storage/' . $promoItem->image) }}" class="w-16 h-16 object-cover rounded-2xl border border-slate-200">
+                                    @else
+                                        <div class="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl">🚀</div>
+                                    @endif
+                                    <div>
+                                        <p class="font-extrabold text-slate-900 text-base">{{ $promoItem->name }}</p>
+                                        <p class="text-xs text-slate-600">Pemilik: <strong>{{ $promoItem->owner->name ?? '-' }}</strong> • Tarif Iklan: <strong class="text-amber-700">Rp 10.000 (7 Hari)</strong></p>
+                                        @if($promoItem->promotion_proof)
+                                            <a href="{{ route('private.file', ['path' => $promoItem->promotion_proof]) }}" target="_blank" class="inline-block mt-1.5 text-xs font-extrabold text-indigo-600 hover:underline">
+                                                🧾 Lihat Bukti Transfer Iklan ↗
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2 w-full md:w-auto">
+                                    <form action="{{ route('admin.approve.promotion', $promoItem) }}" method="POST" class="flex-1 md:flex-initial">
+                                        @csrf
+                                        <input type="hidden" name="status" value="aktif">
+                                        <button class="w-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition">
+                                            ⭐ Aktifkan Iklan 7 Hari
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('admin.approve.promotion', $promoItem) }}" method="POST" class="flex-1 md:flex-initial">
+                                        @csrf
+                                        <input type="hidden" name="status" value="ditolak">
+                                        <button class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition">
+                                            ✕ Tolak
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
             <!-- 4. Kelola Diskon Event -->
             <div x-show="activeTab === 'semua' || activeTab === 'event'" x-transition class="bg-white/95 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-lg shadow-slate-900/5 border border-slate-200/80">
                 <div class="mb-5">
@@ -576,7 +636,14 @@
                             <tbody class="divide-y divide-slate-100 bg-white">
                                 @foreach($allItems as $item)
                                     <tr class="hover:bg-slate-50 transition">
-                                        <td class="p-4 font-extrabold text-slate-900">{{ $item->name }}</td>
+                                        <td class="p-4 font-extrabold text-slate-900">
+                                            {{ $item->name }}
+                                            @if($item->isPromoted())
+                                                <span class="block text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full w-fit mt-1">
+                                                    ⭐ Iklan Aktif s/d {{ $item->promoted_until->format('d M') }}
+                                                </span>
+                                            @endif
+                                        </td>
                                         <td class="p-4">
                                             <p class="font-bold text-slate-800 text-xs">{{ $item->owner->name ?? 'Rentara Official' }}</p>
                                             @if($item->owner && ($item->owner->bank_account_number || $item->owner->bank_name))

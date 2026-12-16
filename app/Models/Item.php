@@ -18,10 +18,24 @@ class Item extends Model
         'stock',
         'deposit',
         'status',
+        'promotion_status',
+        'promotion_proof',
+        'promoted_until',
         'rent_count',
         'qr_code',
         'is_student_special',
     ];
+
+    protected $casts = [
+        'promoted_until' => 'datetime',
+    ];
+
+    public function isPromoted(): bool
+    {
+        return $this->promotion_status === 'aktif'
+            && $this->promoted_until
+            && $this->promoted_until->isFuture();
+    }
 
     public function owner()
     {
