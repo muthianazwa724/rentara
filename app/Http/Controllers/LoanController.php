@@ -125,7 +125,8 @@ class LoanController extends Controller
 
         $totalPrice = ($basePrice - $discountAmount) + $adminFee + $shippingCost;
 
-        $proofPath = $request->file('payment_proof')->store('payments', 'public');
+        // Simpan bukti pembayaran ke private storage ('local') agar tidak terekspos secara publik
+        $proofPath = $request->file('payment_proof')->store('payments', 'local');
 
         Loan::create([
             'user_id' => $user->id,
