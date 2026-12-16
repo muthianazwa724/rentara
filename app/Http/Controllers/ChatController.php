@@ -54,9 +54,8 @@ class ChatController extends Controller
                     ->values();
 
                 $partners = User::whereIn('id', $csUserIds)->get();
-                // Hanya buka ruang obrolan jika user_id dipilih (klik Tutup Chat akan mengosongkan user_id)
                 $selectedUserId = $request->get('user_id');
-                $activePartner = $selectedUserId ? User::find($selectedUserId) : null;
+                $activePartner = $selectedUserId ? User::where('id', $selectedUserId)->where('role', '!=', 'admin')->first() : null;
 
                 if ($activePartner) {
                     $messages = Message::with(['sender', 'item'])
@@ -85,10 +84,13 @@ class ChatController extends Controller
                     $isHumanSessionActive = $this->isHandledByHumanAdmin($user, $admin);
                 }
             }
-        } elseif ($tab !== 'knowledge') {
-            // Hanya buka ruang obrolan jika user_id dipilih
-            $selectedUserId = $request->get('user_id');
-            $activePartner = $selectedUserId ? User::find($selectedUserId) : null;
+        } elseif ($tab === 'knowledge') {
+            abort_unless($user->role === 'admin', 403, 'Hanya Admin yang dapat mengakses Knowledge Base.');
+        } else {
+            $selectedUserId = (int) $request->get('user_id');
+            if ($selectedUserId && $selectedUserId !== $user->id) {
+                $activePartner = User::find($selectedUserId);
+            }
 
             if ($activePartner) {
                 $messages = Message::with(['sender', 'item'])
@@ -118,14 +120,22 @@ class ChatController extends Controller
         $user = Auth::user();
         $isCs = (bool) $request->is_cs;
 
-        // Aksi khusus: Akhiri Sesi CS Manusia tanpa menghapus riwayat obrolan lama
+        // Aksi khusus: Akhiri Sesi CS Manusia
         if ($isCs && $request->input('action') === 'end_human_session') {
             $request->validate([
                 'receiver_id' => 'required|exists:users,id',
             ]);
 
-            $admin = $user->role === 'admin' ? $user : User::findOrFail($request->receiver_id);
-            $targetUser = $user->role === 'admin' ? User::findOrFail($request->receiver_id) : $user;
+            if ($user->role === 'admin') {
+                $admin = $user;
+                $targetUser = User::where('id', $request->receiver_id)->where('role', '!=', 'admin')->firstOrFail();
+                $redirectUserId = $targetUser->id;
+            } else {
+                $admin = User::where('role', 'admin')->firstOrFail();
+                $targetUser = $user;
+                $redirectUserId = $admin->id;
+            }
+
             $endedBy = $user->role === 'admin' ? 'Admin CS' : "Kak {$user->name}";
 
             Message::create([
@@ -138,7 +148,7 @@ class ChatController extends Controller
 
             return redirect()->route('chat.index', [
                 'tab' => 'cs',
-                'user_id' => $request->receiver_id,
+                'user_id' => $redirectUserId,
             ]);
         }
 
@@ -149,49 +159,60 @@ class ChatController extends Controller
             'is_cs' => 'nullable|boolean',
         ]);
 
-        // 1. Simpan pesan pengirim terlebih dahulu
+        // Validasi otorisasi penerima pesan agar tidak dapat dimanipulasi dari sisi client
+        if ($isCs) {
+            if ($user->role === 'admin') {
+                $receiver = User::where('id', $request->receiver_id)->where('role', '!=', 'admin')->firstOrFail();
+            } else {
+                $receiver = User::where('role', 'admin')->firstOrFail();
+            }
+        } else {
+            if ((int) $request->receiver_id === $user->id) {
+                abort(403, 'Tidak dapat mengirim pesan ke diri sendiri.');
+            }
+            $receiver = User::findOrFail($request->receiver_id);
+        }
+
+        // 1. Simpan pesan pengirim
         Message::create([
             'sender_id' => $user->id,
-            'receiver_id' => $request->receiver_id,
-            'item_id' => $request->item_id,
+            'receiver_id' => $receiver->id,
+            'item_id' => $isCs ? null : $request->item_id,
             'is_cs' => $isCs,
             'message' => $request->message,
         ]);
 
         // 2. Jika ini chat ke CS dan pengirimnya bukan admin
         if ($isCs && $user->role !== 'admin') {
-            $admin = User::find($request->receiver_id) ?? User::where('role', 'admin')->first();
+            $admin = $receiver;
+            $lowerMsg = mb_strtolower(trim($request->message));
 
-            if ($admin) {
-                $lowerMsg = mb_strtolower(trim($request->message));
+            if (str_contains($lowerMsg, 'aktifkan ai') || str_contains($lowerMsg, 'kembali ke ai')) {
+                Message::create([
+                    'sender_id' => $admin->id,
+                    'receiver_id' => $user->id,
+                    'item_id' => null,
+                    'is_cs' => true,
+                    'message' => "🤖 Asisten AI Rentara: Siap Kak {$user->name}! Sesi admin telah selesai dan Asisten AI sudah aktif kembali. Silakan tanyakan apa saja seputar layanan Rentara ya 😊",
+                ]);
+            } elseif (!$this->isHandledByHumanAdmin($user, $admin)) {
+                $aiReply = $this->generateAiCsReply($user, $admin, $request->message);
 
-                if (str_contains($lowerMsg, 'aktifkan ai') || str_contains($lowerMsg, 'kembali ke ai')) {
+                if ($aiReply) {
                     Message::create([
                         'sender_id' => $admin->id,
                         'receiver_id' => $user->id,
                         'item_id' => null,
                         'is_cs' => true,
-                        'message' => "🤖 Asisten AI Rentara: Siap Kak {$user->name}! Sesi admin telah selesai dan Asisten AI sudah aktif kembali. Silakan tanyakan apa saja seputar layanan Rentara ya 😊",
+                        'message' => $aiReply,
                     ]);
-                } elseif (!$this->isHandledByHumanAdmin($user, $admin)) {
-                    $aiReply = $this->generateAiCsReply($user, $admin, $request->message);
-
-                    if ($aiReply) {
-                        Message::create([
-                            'sender_id' => $admin->id,
-                            'receiver_id' => $user->id,
-                            'item_id' => null,
-                            'is_cs' => true,
-                            'message' => $aiReply,
-                        ]);
-                    }
                 }
             }
         }
 
         return redirect()->route('chat.index', [
             'tab' => $isCs ? 'cs' : 'user',
-            'user_id' => $request->receiver_id,
+            'user_id' => $receiver->id,
         ]);
     }
 
@@ -256,17 +277,14 @@ class ChatController extends Controller
 
         $text = $lastAdminReply->message;
 
-        // Jika sesi baru saja diakhiri, maka kembali ke mode AI
         if (str_contains($text, 'telah **diakhiri**')) {
             return false;
         }
 
-        // Jika pesan terakhir dari sisi Admin tidak diawali prefix AI, berarti Admin manusia sedang membalas langsung
         if (!str_starts_with($text, '🤖 Asisten AI Rentara:')) {
             return true;
         }
 
-        // Jika pesan terakhir AI sudah mengalihkan user ke Admin CS Manusia
         if (str_contains($text, 'Admin CS Manusia')) {
             return true;
         }
@@ -278,8 +296,7 @@ class ChatController extends Controller
     {
         return Cache::remember('openrouter_non_reasoning_free_models_v2', 3600, function () {
             try {
-                $res = Http::withoutVerifying()
-                    ->timeout(10)
+                $res = Http::timeout(10)
                     ->get('https://openrouter.ai/api/v1/models');
 
                 if ($res->successful()) {
@@ -333,7 +350,7 @@ class ChatController extends Controller
 
         foreach ($humanKeywords as $keyword) {
             if (str_contains($lowerMsg, $keyword)) {
-                return "🤖 Asisten AI Rentara: Baik Kak {$user->name}, pesan Kakak sudah saya tandai untuk ditangani langsung oleh **Admin CS Manusia** kami 🔔.\n\nMohon tunggu sebentar ya, Admin Rentara akan segera membalas langsung di ruang chat ini! (Klik **Akhiri Sesi** di atas jika konsultasi sudah selesai).";
+                return "🤖 Asisten AI Rentara: Baik Kak {$user->name}, pesan Kakak sudah saya tandai untuk ditangani langsung oleh **Admin CS Manusia** 🔔.\n\nMohon tunggu sebentar ya, Admin Rentara akan segera membalas langsung di ruang chat ini! (Klik **Akhiri Sesi** di atas jika konsultasi sudah selesai).";
             }
         }
 
@@ -390,8 +407,7 @@ PROMPT;
 
         foreach ($modelsToTry as $model) {
             try {
-                $response = Http::withoutVerifying()
-                    ->withHeaders([
+                $response = Http::withHeaders([
                         'Authorization' => 'Bearer ' . $apiKey,
                         'HTTP-Referer' => config('app.url', 'http://127.0.0.1:8000'),
                         'X-Title' => 'Rentara Customer Service',
