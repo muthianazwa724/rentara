@@ -37,22 +37,41 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesan', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/pesan', [ChatController::class, 'store'])->name('chat.store');
 
+    // Akses aman dokumen privat (KTP, Selfie, Bukti Pembayaran) khusus Admin
+    Route::get('/private-file/{path}', function ($path) {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Akses ditolak. Hanya Admin yang berwenang melihat dokumen ini.');
+        }
+
+        // Cegah path traversal (../)
+        if (str_contains($path, '..')) {
+            abort(403, 'Path tidak valid.');
+        }
+
+        $fullPath = storage_path('app/' . ltrim($path, '/'));
+        if (!file_exists($fullPath)) {
+            abort(404, 'File tidak ditemukan.');
+        }
+
+        return response()->file($fullPath);
+    })->where('path', '.*')->name('private.file');
+
     // Proses Pengajuan Sewa (User sebagai Penyewa)
     Route::post('/barang/{item}/sewa', [LoanController::class, 'store'])->name('loans.store');
 
-    // Proses Ajukan Barang (User sebagai Pemilik Barang)
+    // Proses Ajukan & Edit Barang (User sebagai Pemilik Barang)
     Route::get('/sewakan-barang', [UserItemController::class, 'create'])->name('user.items.create');
     Route::post('/sewakan-barang', [UserItemController::class, 'store'])->name('user.items.store');
+    Route::get('/sewakan-barang/{item}/edit', [UserItemController::class, 'edit'])->name('user.items.edit');
+    Route::put('/sewakan-barang/{item}', [UserItemController::class, 'update'])->name('user.items.update');
 
-    // Halaman Verifikasi KTP & KRS (User)
+    // Halaman Verifikasi KTP (User)
     Route::get('/verifikasi', [VerificationController::class, 'index'])->name('verification.index');
     Route::post('/verifikasi/ktp', [VerificationController::class, 'storeKtp'])->name('verification.ktp');
-    Route::post('/verifikasi/krs', [VerificationController::class, 'storeKrs'])->name('verification.krs');
 
     // Panel Admin (Hanya untuk Persetujuan)
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::post('/admin/verify-ktp/{user}', [AdminController::class, 'verifyKtp'])->name('admin.verify.ktp');
-    Route::post('/admin/verify-student/{user}', [AdminController::class, 'verifyStudent'])->name('admin.verify.student');
     Route::post('/admin/approve-item/{item}', [AdminController::class, 'approveItem'])->name('admin.approve.item');
     Route::post('/admin/update-loan/{loan}', [AdminController::class, 'updateLoanStatus'])->name('admin.update.loan');
 
@@ -73,5 +92,6 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/pesan/faq/{faq}', [\App\Http\Controllers\ChatController::class, 'updateFaq'])->name('chat.faq.update');
     Route::delete('/pesan/faq/{faq}', [\App\Http\Controllers\ChatController::class, 'destroyFaq'])->name('chat.faq.destroy');
 });
+Route::view('/tim', 'pages.team')->name('team');
 
 require __DIR__.'/auth.php';

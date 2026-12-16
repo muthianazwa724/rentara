@@ -203,205 +203,235 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN (7/12): Formulir Penyewaan & Checkout Interaktif -->
+                <!-- KOLOM KANAN (7/12): Formulir Penyewaan / Panel Pemilik -->
                 <div class="lg:col-span-7 bg-white/95 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-900/5 border border-slate-200/80">
-                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
-                        <div>
-                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-                                Formulir Penyewaan ✨
-                            </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Atur jadwal, jumlah unit, dan metode pengiriman sesuai kebutuhanmu</p>
+                    @if(auth()->check() && $item->user_id === auth()->id())
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                                    Kelola Barang Milikmu 🏷️
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Kamu terdaftar sebagai pemilik barang sewaan ini</p>
+                            </div>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full">
+                                ✔ Pemilik Sah
+                            </span>
                         </div>
-                        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full">
-                            ⚡ Instan & Aman
-                        </span>
-                    </div>
 
-                    @if ($errors->any())
-                        <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3.5 rounded-2xl mb-5 text-xs font-medium">
-                            <p class="font-extrabold mb-1">⚠️ Ups, ada yang perlu dicek dulu:</p>
-                            <ul class="list-disc pl-5 space-y-0.5">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @guest
-                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 p-6 rounded-2xl text-center space-y-3">
-                            <div class="text-3xl">🔐</div>
-                            <h3 class="font-extrabold text-slate-900 text-base">Login Dulu Yuk!</h3>
-                            <p class="text-xs text-slate-600 max-w-md mx-auto">Kamu harus masuk atau daftar akun Rentara terlebih dahulu sebelum mengajukan penyewaan barang ini.</p>
-                            <div class="pt-1 flex justify-center gap-2.5">
-                                <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 transition">Masuk</a>
-                                <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Daftar Sekarang 🚀</a>
+                        <div class="bg-gradient-to-br from-indigo-50 via-violet-50 to-fuchsia-50 border border-indigo-200/80 p-6 sm:p-8 rounded-2xl text-center space-y-3">
+                            <div class="text-4xl">📦</div>
+                            <h3 class="font-extrabold text-slate-900 text-lg">Ini Barang Sewaan Milikmu</h3>
+                            <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                                Kamu tidak dapat menyewa barang milikmu sendiri. Kamu bisa mengubah tarif sewa, stok, foto, atau lokasi barang ini melalui halaman edit.
+                            </p>
+                            <div class="pt-2 flex flex-wrap justify-center gap-3">
+                                <a href="{{ route('user.items.edit', $item) }}" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+                                    ✏️ Edit Detail Barang
+                                </a>
+                                <a href="{{ route('dashboard') }}" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 transition">
+                                    ← Kembali ke Dashboard
+                                </a>
                             </div>
                         </div>
                     @else
-                        @if(auth()->user()->ktp_status !== 'terverifikasi')
-                            <div class="bg-amber-50 border border-amber-300/80 p-4 rounded-2xl text-xs text-amber-950 mb-5 flex items-center justify-between gap-3">
-                                <div>
-                                    <p class="font-extrabold">🪪 Verifikasi KTP Diperlukan</p>
-                                    <p class="mt-0.5">Status KTP kamu: <strong>{{ ucfirst(auth()->user()->ktp_status) }}</strong>. Selesaikan verifikasi agar bisa menyewa.</p>
-                                </div>
-                                <a href="{{ route('verification.index') }}" class="shrink-0 bg-amber-600 text-white font-bold px-3.5 py-2 rounded-xl hover:bg-amber-700 transition">
-                                    Verifikasi →
-                                </a>
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                                    Formulir Penyewaan ✨
+                                </h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Atur jadwal, jumlah unit, dan metode pengiriman sesuai kebutuhanmu</p>
+                            </div>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full">
+                                ⚡ Instan & Aman
+                            </span>
+                        </div>
+
+                        @if ($errors->any())
+                            <div class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3.5 rounded-2xl mb-5 text-xs font-medium">
+                                <p class="font-extrabold mb-1">⚠️ Ups, ada yang perlu dicek dulu:</p>
+                                <ul class="list-disc pl-5 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
                             </div>
                         @endif
 
-                        <form action="{{ route('loans.store', $item) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
-                            @csrf
-
-                            <!-- Tanggal & Jumlah Unit -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                                <div class="bg-slate-50/80 p-3 rounded-2xl border border-slate-200/80 focus-within:border-indigo-500 focus-within:bg-white transition">
-                                    <label class="block text-[11px] font-bold text-slate-500 uppercase">Tanggal Mulai</label>
-                                    <input type="date" id="start_date" name="start_date" min="{{ date('Y-m-d') }}" value="{{ old('start_date', date('Y-m-d')) }}" required
-                                           class="mt-1 block w-full bg-transparent border-0 p-0 text-sm font-bold text-slate-900 focus:ring-0">
-                                </div>
-                                <div class="bg-slate-50/80 p-3 rounded-2xl border border-slate-200/80 focus-within:border-indigo-500 focus-within:bg-white transition">
-                                    <label class="block text-[11px] font-bold text-slate-500 uppercase">Selesai (Maks. 7h)</label>
-                                    <input type="date" id="end_date" name="end_date" min="{{ date('Y-m-d') }}" value="{{ old('end_date', date('Y-m-d')) }}" required
-                                           class="mt-1 block w-full bg-transparent border-0 p-0 text-sm font-bold text-slate-900 focus:ring-0">
-                                </div>
-                                <div class="bg-indigo-50/70 p-3 rounded-2xl border border-indigo-200/80 focus-within:border-indigo-500 focus-within:bg-white transition">
-                                    <label class="block text-[11px] font-bold text-indigo-600 uppercase">Jumlah (Maks. {{ $item->stock }})</label>
-                                    <input type="number" id="quantity" name="quantity" min="1" max="{{ $item->stock }}" value="{{ old('quantity', 1) }}" required
-                                           class="mt-1 block w-full bg-transparent border-0 p-0 text-base font-extrabold text-indigo-700 focus:ring-0">
+                        @guest
+                            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 p-6 rounded-2xl text-center space-y-3">
+                                <div class="text-3xl">🔐</div>
+                                <h3 class="font-extrabold text-slate-900 text-base">Login Dulu Yuk!</h3>
+                                <p class="text-xs text-slate-600 max-w-md mx-auto">Kamu harus masuk atau daftar akun Rentara terlebih dahulu sebelum mengajukan penyewaan barang ini.</p>
+                                <div class="pt-1 flex justify-center gap-2.5">
+                                    <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 transition">Masuk</a>
+                                    <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Daftar Sekarang 🚀</a>
                                 </div>
                             </div>
-
-                            <!-- Pilihan Diskon Event & Metode Pengambilan -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">🎟️ Promo / Diskon Event</label>
-                                    <select id="event_id" name="event_id" class="block w-full bg-slate-50 border-slate-200 rounded-xl text-sm font-semibold text-slate-800 py-2.5 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                                        <option value="" data-discount="0">-- Tanpa diskon event --</option>
-                                        @foreach($activeEvents as $event)
-                                            <option value="{{ $event->id }}" data-discount="{{ $event->discount_percent }}">
-                                                {{ $event->name }} (Diskon {{ $event->discount_percent }}%)
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">🚚 Metode Pengambilan</label>
-                                    <select id="delivery_method" name="delivery_method" class="block w-full bg-slate-50 border-slate-200 rounded-xl text-sm font-semibold text-slate-800 py-2.5 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
-                                        <option value="ambil_sendiri">Ambil Sendiri (Gratis Ongkir)</option>
-                                        <option value="diantar">Diantar Kurir Rentara</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Box Peta Otomatis Hitung Jarak & Alamat -->
-                            <div id="delivery_box" class="hidden space-y-3 bg-indigo-50/50 p-4 rounded-2xl border border-indigo-200/70">
-                                <div class="flex items-center justify-between">
-                                    <label class="block text-xs font-extrabold text-slate-800">📍 Tentukan Titik Tujuan di Peta:</label>
-                                    <button type="button" id="btn_gps_renter" class="text-xs bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-full shadow-sm hover:bg-indigo-700 transition">
-                                        🎯 Lokasi Saya (GPS)
-                                    </button>
-                                </div>
-                                <p class="text-[11px] text-slate-600">
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-1"></span>Lokasi Barang &nbsp;|&nbsp;
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 mr-1"></span>Titik Tujuanmu (Klik/geser pin merah)
-                                </p>
-
-                                <div id="delivery_map" class="w-full h-60 rounded-2xl border border-slate-300 z-0 overflow-hidden shadow-inner"></div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                        @else
+                            @if(auth()->user()->ktp_status !== 'terverifikasi')
+                                <div class="bg-amber-50 border border-amber-300/80 p-4 rounded-2xl text-xs text-amber-950 mb-5 flex items-center justify-between gap-3">
                                     <div>
-                                        <label class="block text-[11px] font-bold text-slate-600 uppercase">Jarak Rute (km)</label>
-                                        <input type="number" step="0.1" id="distance_km" name="distance_km" value="{{ old('distance_km', 0.5) }}" readonly
-                                               class="mt-1 block w-full bg-white border-slate-200 rounded-xl text-sm font-extrabold text-indigo-700 cursor-not-allowed">
+                                        <p class="font-extrabold">🪪 Verifikasi KTP Diperlukan</p>
+                                        <p class="mt-0.5">Status KTP kamu: <strong>{{ ucfirst(auth()->user()->ktp_status) }}</strong>. Selesaikan verifikasi agar bisa menyewa.</p>
                                     </div>
-                                    <div class="sm:col-span-2">
-                                        <p class="text-[11px] text-slate-500 leading-relaxed" id="route_status">
-                                            Tarif Ongkir: 0–1 km = Rp 6.000 | >1–5 km = Rp 10.000 | >5–10 km = Rp 16.000 | >10 km = +Rp 2.000/km
-                                        </p>
+                                    <a href="{{ route('verification.index') }}" class="shrink-0 bg-amber-600 text-white font-bold px-3.5 py-2 rounded-xl hover:bg-amber-700 transition">
+                                        Verifikasi →
+                                    </a>
+                                </div>
+                            @endif
+
+                            <form action="{{ route('loans.store', $item) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+                                @csrf
+
+                                <!-- Tanggal & Jumlah Unit -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                    <div class="bg-slate-50/80 p-3 rounded-2xl border border-slate-200/80 focus-within:border-indigo-500 focus-within:bg-white transition">
+                                        <label class="block text-[11px] font-bold text-slate-500 uppercase">Tanggal Mulai</label>
+                                        <input type="date" id="start_date" name="start_date" min="{{ date('Y-m-d') }}" value="{{ old('start_date', date('Y-m-d')) }}" required
+                                               class="mt-1 block w-full bg-transparent border-0 p-0 text-sm font-bold text-slate-900 focus:ring-0">
+                                    </div>
+                                    <div class="bg-slate-50/80 p-3 rounded-2xl border border-slate-200/80 focus-within:border-indigo-500 focus-within:bg-white transition">
+                                        <label class="block text-[11px] font-bold text-slate-500 uppercase">Selesai (Maks. 7h)</label>
+                                        <input type="date" id="end_date" name="end_date" min="{{ date('Y-m-d') }}" value="{{ old('end_date', date('Y-m-d')) }}" required
+                                               class="mt-1 block w-full bg-transparent border-0 p-0 text-sm font-bold text-slate-900 focus:ring-0">
+                                    </div>
+                                    <div class="bg-indigo-50/70 p-3 rounded-2xl border border-indigo-200/80 focus-within:border-indigo-500 focus-within:bg-white transition">
+                                        <label class="block text-[11px] font-bold text-indigo-600 uppercase">Jumlah (Maks. {{ $item->stock }})</label>
+                                        <input type="number" id="quantity" name="quantity" min="1" max="{{ $item->stock }}" value="{{ old('quantity', 1) }}" required
+                                               class="mt-1 block w-full bg-transparent border-0 p-0 text-base font-extrabold text-indigo-700 focus:ring-0">
                                     </div>
                                 </div>
 
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700">Detail Patokan Alamat Pengantaran</label>
-                                    <textarea name="delivery_address" rows="2" placeholder="Contoh: Kos Putri Melati No. 12, pagar hitam..." class="mt-1 block w-full bg-white border-slate-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500">{{ old('delivery_address') }}</textarea>
-                                </div>
-                            </div>
-
-                            <!-- Kotak Rincian Biaya Real-time (Dark Modern Receipt Card) -->
-                            <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-lg space-y-2.5 text-sm relative overflow-hidden">
-                                <div class="absolute -right-8 -top-8 w-28 h-28 bg-indigo-500/20 rounded-full blur-2xl"></div>
-                                <div class="flex justify-between text-slate-300">
-                                    <span>Biaya Sewa (<span id="calc_days" class="font-bold text-white">1</span> hari × <span id="calc_qty" class="font-bold text-white">1</span> unit)</span>
-                                    <span id="calc_base" class="font-semibold text-white">Rp 0</span>
-                                </div>
-                                <div class="flex justify-between text-emerald-400">
-                                    <span>Diskon Event</span>
-                                    <span id="calc_discount" class="font-semibold">- Rp 0</span>
-                                </div>
-                                <div class="flex justify-between text-slate-300">
-                                    <span>Biaya Layanan Admin</span>
-                                    <span class="font-semibold text-white">Rp 2.500</span>
-                                </div>
-                                <div class="flex justify-between text-slate-300">
-                                    <span>Ongkos Kirim</span>
-                                    <span id="calc_shipping" class="font-semibold text-white">Rp 0</span>
-                                </div>
-                                <div class="border-t border-slate-700/80 pt-3 flex justify-between items-center">
-                                    <span class="font-bold text-slate-200">Total Pembayaran (Lunas)</span>
-                                    <span id="calc_total" class="text-xl font-extrabold bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-emerald-300 bg-clip-text text-transparent">
-                                        Rp 0
-                                    </span>
-                                </div>
-                            </div>
-
-                            <!-- Metode Pembayaran -->
-                            <div class="pt-2 space-y-3">
-                                <label class="block text-xs font-extrabold text-slate-800 uppercase tracking-wider">💳 Metode Pembayaran (Admin Rentara)</label>
-                                <select id="payment_method" name="payment_method" class="block w-full bg-slate-50 border-slate-200 rounded-xl text-sm font-semibold text-slate-800 py-2.5 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                                    <option value="qris">QRIS Rentara (Scan Kode QR)</option>
-                                    <option value="transfer">Transfer Bank ke Rekening Admin</option>
-                                </select>
-
-                                <div id="info_qris" class="bg-gradient-to-b from-indigo-50/80 to-white p-5 rounded-2xl border border-indigo-200/80 text-xs text-slate-700 text-center space-y-2.5">
-                                    <p class="font-extrabold text-sm text-indigo-950">Scan QRIS Resmi RENTARA OFFICIAL</p>
-                                    <p class="text-indigo-600 font-semibold">NMID: ID1020304050 • Tagihan: <strong id="qris_amount_label" class="text-slate-900">Rp 0</strong></p>
-                                    <div class="bg-white p-3.5 rounded-2xl inline-block shadow-md border border-slate-100 mx-auto">
-                                        <img id="qris_image" src="" alt="QR Code QRIS Rentara" class="w-44 h-44 mx-auto rounded-lg">
+                                <!-- Pilihan Diskon Event & Metode Pengambilan -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-slate-700 mb-1.5">🎟️ Promo / Diskon Event</label>
+                                        <select id="event_id" name="event_id" class="block w-full bg-slate-50 border-slate-200 rounded-xl text-sm font-semibold text-slate-800 py-2.5 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                                            <option value="" data-discount="0">-- Tanpa diskon event --</option>
+                                            @foreach($activeEvents as $event)
+                                                <option value="{{ $event->id }}" data-discount="{{ $event->discount_percent }}">
+                                                    {{ $event->name }} (Diskon {{ $event->discount_percent }}%)
+                                                </option>
+                                            @endforeach
+                                        </select>
                                     </div>
-                                    <p class="text-slate-500 max-w-sm mx-auto">Scan kode QR di atas lewat m-Banking, GoPay, OVO, DANA, atau ShopeePay lalu unggah buktinya di bawah.</p>
+
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-slate-700 mb-1.5">🚚 Metode Pengambilan</label>
+                                        <select id="delivery_method" name="delivery_method" class="block w-full bg-slate-50 border-slate-200 rounded-xl text-sm font-semibold text-slate-800 py-2.5 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                                            <option value="ambil_sendiri">Ambil Sendiri (Gratis Ongkir)</option>
+                                            <option value="diantar">Diantar Kurir Rentara</option>
+                                        </select>
+                                    </div>
                                 </div>
 
-                                <div id="info_transfer" class="hidden bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200 text-xs text-indigo-950 space-y-1.5">
-                                    <p class="font-extrabold text-sm">🏦 Transfer ke Rekening Admin Rentara:</p>
-                                    <p>Bank BSI / BCA: <strong class="text-sm bg-white px-2 py-0.5 rounded-md border border-indigo-100">7123-4567-8900</strong> a.n. <strong>Admin Rentara Indonesia</strong></p>
-                                    <p>Nominal Transfer Lunas: <strong id="transfer_amount_label" class="text-indigo-700 text-sm">Rp 0</strong></p>
+                                <!-- Box Peta Otomatis Hitung Jarak & Alamat -->
+                                <div id="delivery_box" class="hidden space-y-3 bg-indigo-50/50 p-4 rounded-2xl border border-indigo-200/70">
+                                    <div class="flex items-center justify-between">
+                                        <label class="block text-xs font-extrabold text-slate-800">📍 Tentukan Titik Tujuan di Peta:</label>
+                                        <button type="button" id="btn_gps_renter" class="text-xs bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-full shadow-sm hover:bg-indigo-700 transition">
+                                            🎯 Lokasi Saya (GPS)
+                                        </button>
+                                    </div>
+                                    <p class="text-[11px] text-slate-600">
+                                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-1"></span>Lokasi Barang &nbsp;|&nbsp;
+                                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 mr-1"></span>Titik Tujuanmu (Klik/geser pin merah)
+                                    </p>
+
+                                    <div id="delivery_map" class="w-full h-60 rounded-2xl border border-slate-300 z-0 overflow-hidden shadow-inner"></div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-slate-600 uppercase">Jarak Rute (km)</label>
+                                            <input type="number" step="0.1" id="distance_km" name="distance_km" value="{{ old('distance_km', 0.5) }}" readonly
+                                                   class="mt-1 block w-full bg-white border-slate-200 rounded-xl text-sm font-extrabold text-indigo-700 cursor-not-allowed">
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <p class="text-[11px] text-slate-500 leading-relaxed" id="route_status">
+                                                Tarif Ongkir: 0–1 km = Rp 6.000 | >1–5 km = Rp 10.000 | >5–10 km = Rp 16.000 | >10 km = +Rp 2.000/km
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700">Detail Patokan Alamat Pengantaran</label>
+                                        <textarea name="delivery_address" rows="2" placeholder="Contoh: Kos Putri Melati No. 12, pagar hitam..." class="mt-1 block w-full bg-white border-slate-200 rounded-xl text-sm focus:ring-indigo-500 focus:border-indigo-500">{{ old('delivery_address') }}</textarea>
+                                    </div>
                                 </div>
 
-                                <div class="bg-slate-50 p-3.5 rounded-2xl border border-dashed border-slate-300">
-                                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">📸 Unggah Bukti Pembayaran Lunas (Wajib, Maks. 2MB)</label>
-                                    <input type="file" name="payment_proof" accept="image/*" required class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+                                <!-- Kotak Rincian Biaya Real-time (Dark Modern Receipt Card) -->
+                                <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-lg space-y-2.5 text-sm relative overflow-hidden">
+                                    <div class="absolute -right-8 -top-8 w-28 h-28 bg-indigo-500/20 rounded-full blur-2xl"></div>
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Biaya Sewa (<span id="calc_days" class="font-bold text-white">1</span> hari × <span id="calc_qty" class="font-bold text-white">1</span> unit)</span>
+                                        <span id="calc_base" class="font-semibold text-white">Rp 0</span>
+                                    </div>
+                                    <div class="flex justify-between text-emerald-400">
+                                        <span>Diskon Event</span>
+                                        <span id="calc_discount" class="font-semibold">- Rp 0</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Biaya Layanan Admin</span>
+                                        <span class="font-semibold text-white">Rp 2.500</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-300">
+                                        <span>Ongkos Kirim</span>
+                                        <span id="calc_shipping" class="font-semibold text-white">Rp 0</span>
+                                    </div>
+                                    <div class="border-t border-slate-700/80 pt-3 flex justify-between items-center">
+                                        <span class="font-bold text-slate-200">Total Pembayaran (Lunas)</span>
+                                        <span id="calc_total" class="text-xl font-extrabold bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-emerald-300 bg-clip-text text-transparent">
+                                            Rp 0
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Kontrak Digital -->
-                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
-                                <p class="font-extrabold text-slate-900">📜 Kontrak Sewa Digital Rentara:</p>
-                                <p>1. Penyewa wajib mengembalikan barang sesuai jadwal. Keterlambatan dikenakan denda harian.</p>
-                                <p>2. Kerusakan atau kehilangan barang menjadi tanggung jawab penyewa sesuai kesepakatan.</p>
-                                <label class="flex items-start gap-2.5 pt-2 cursor-pointer">
-                                    <input type="checkbox" name="contract_agreed" required class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                                    <span class="font-bold text-slate-900">Saya telah membaca dan menyetujui kontrak sewa digital ini.</span>
-                                </label>
-                            </div>
+                                <!-- Metode Pembayaran -->
+                                <div class="pt-2 space-y-3">
+                                    <label class="block text-xs font-extrabold text-slate-800 uppercase tracking-wider">💳 Metode Pembayaran (Admin Rentara)</label>
+                                    <select id="payment_method" name="payment_method" class="block w-full bg-slate-50 border-slate-200 rounded-xl text-sm font-semibold text-slate-800 py-2.5 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="qris">QRIS Rentara (Scan Kode QR)</option>
+                                        <option value="transfer">Transfer Bank ke Rekening Admin</option>
+                                    </select>
 
-                            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
-                                🚀 Kirim Pengajuan & Bukti Bayar
-                            </button>
-                        </form>
-                    @endguest
+                                    <div id="info_qris" class="bg-gradient-to-b from-indigo-50/80 to-white p-5 rounded-2xl border border-indigo-200/80 text-xs text-slate-700 text-center space-y-2.5">
+                                        <p class="font-extrabold text-sm text-indigo-950">Scan QRIS Resmi RENTARA OFFICIAL</p>
+                                        <p class="text-indigo-600 font-semibold">NMID: ID1020304050 • Tagihan: <strong id="qris_amount_label" class="text-slate-900">Rp 0</strong></p>
+                                        <div class="bg-white p-3.5 rounded-2xl inline-block shadow-md border border-slate-100 mx-auto">
+                                            <img id="qris_image" src="" alt="QR Code QRIS Rentara" class="w-44 h-44 mx-auto rounded-lg">
+                                        </div>
+                                        <p class="text-slate-500 max-w-sm mx-auto">Scan kode QR di atas lewat m-Banking, GoPay, OVO, DANA, atau ShopeePay lalu unggah buktinya di bawah.</p>
+                                    </div>
+
+                                    <div id="info_transfer" class="hidden bg-indigo-50/80 p-4 rounded-2xl border border-indigo-200 text-xs text-indigo-950 space-y-1.5">
+                                        <p class="font-extrabold text-sm">🏦 Transfer ke Rekening Admin Rentara:</p>
+                                        <p>Bank BSI / BCA: <strong class="text-sm bg-white px-2 py-0.5 rounded-md border border-indigo-100">7123-4567-8900</strong> a.n. <strong>Admin Rentara Indonesia</strong></p>
+                                        <p>Nominal Transfer Lunas: <strong id="transfer_amount_label" class="text-indigo-700 text-sm">Rp 0</strong></p>
+                                    </div>
+
+                                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-dashed border-slate-300">
+                                        <label class="block text-xs font-extrabold text-slate-700 mb-1.5">📸 Unggah Bukti Pembayaran Lunas (Wajib, Maks. 2MB)</label>
+                                        <input type="file" name="payment_proof" accept="image/*" required class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+                                    </div>
+                                </div>
+
+                                <!-- Kontrak Digital -->
+                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 text-xs text-slate-600 space-y-1.5">
+                                    <p class="font-extrabold text-slate-900">📜 Kontrak Sewa Digital Rentara:</p>
+                                    <p>1. Penyewa wajib mengembalikan barang sesuai jadwal. Keterlambatan dikenakan denda harian.</p>
+                                    <p>2. Kerusakan atau kehilangan barang menjadi tanggung jawab penyewa sesuai kesepakatan.</p>
+                                    <label class="flex items-start gap-2.5 pt-2 cursor-pointer">
+                                        <input type="checkbox" name="contract_agreed" required class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                        <span class="font-bold text-slate-900">Saya telah membaca dan menyetujui kontrak sewa digital ini.</span>
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                                    🚀 Kirim Pengajuan & Bukti Bayar
+                                </button>
+                            </form>
+                        @endguest
+                    @endif
                 </div>
 
             </div>

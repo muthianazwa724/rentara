@@ -26,6 +26,9 @@
                         <a href="{{ route('home') }}" class="text-slate-400 hover:text-white transition">Katalog Barang</a>
                     </li>
                     <li>
+                        <a href="{{ route('team') }}" class="text-slate-400 hover:text-white transition">Tim Pengembang</a>
+                    </li>
+                    <li>
                         <a href="{{ route('terms') }}" class="text-slate-400 hover:text-white transition">Syarat & Ketentuan</a>
                     </li>
                     <li>
@@ -56,7 +59,9 @@
 
         <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <p>&copy; {{ date('Y') }} Rentara Indonesia. Seluruh hak cipta dilindungi.</p>
-            <div class="flex gap-4">
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="{{ route('team') }}" class="hover:text-slate-300">Tim Pengembang</a>
+                <span>•</span>
                 <a href="{{ route('terms') }}" class="hover:text-slate-300">Syarat & Ketentuan</a>
                 <span>•</span>
                 <a href="{{ route('privacy') }}" class="hover:text-slate-300">Kebijakan Privasi</a>

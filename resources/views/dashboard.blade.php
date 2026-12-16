@@ -280,8 +280,8 @@
                                 </div>
 
                                 <div class="px-5 pb-5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 bg-white">
-                                    <a href="{{ route('items.show', $item) }}" class="text-xs font-extrabold text-indigo-600 hover:underline">
-                                        Lihat Halaman →
+                                    <a href="{{ route('user.items.edit', $item) }}" class="bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
+                                        ✏️ Edit Barang
                                     </a>
                                     <form action="{{ route('user.items.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
                                         @csrf
