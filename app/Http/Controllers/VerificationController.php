@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class VerificationController extends Controller
 {
@@ -13,7 +14,7 @@ class VerificationController extends Controller
         return view('verification.index', compact('user'));
     }
 
-    // Proses simpan data KTP
+    // Proses simpan data KTP & Swafoto ke private storage
     public function storeKtp(Request $request)
     {
         $request->validate([
@@ -24,8 +25,20 @@ class VerificationController extends Controller
         ]);
 
         $user = Auth::user();
-        $ktpPath = $request->file('ktp_photo')->store('verifications/ktp', 'public');
-        $selfiePath = $request->file('ktp_selfie')->store('verifications/selfie', 'public');
+
+        // Hapus dokumen lama jika ada (baik di private maupun sisa public)
+        if ($user->ktp_photo) {
+            Storage::disk('local')->delete($user->ktp_photo);
+            Storage::disk('public')->delete($user->ktp_photo);
+        }
+        if ($user->ktp_selfie) {
+            Storage::disk('local')->delete($user->ktp_selfie);
+            Storage::disk('public')->delete($user->ktp_selfie);
+        }
+
+        // Simpan ke disk 'local' (storage/app/verifications/...) agar terlindungi dari akses publik
+        $ktpPath = $request->file('ktp_photo')->store('verifications/ktp', 'local');
+        $selfiePath = $request->file('ktp_selfie')->store('verifications/selfie', 'local');
 
         $user->update([
             'ktp_name' => $request->ktp_name,
@@ -36,23 +49,5 @@ class VerificationController extends Controller
         ]);
 
         return back()->with('success', 'Dokumen KTP berhasil dikirim dan sedang menunggu verifikasi Admin.');
-    }
-
-    // Proses simpan data KRS Mahasiswa
-    public function storeKrs(Request $request)
-    {
-        $request->validate([
-            'krs_photo' => 'required|image|mimes:jpg,jpeg,png|max:2048',
-        ]);
-
-        $user = Auth::user();
-        $krsPath = $request->file('krs_photo')->store('verifications/krs', 'public');
-
-        $user->update([
-            'krs_photo' => $krsPath,
-            'student_status' => 'menunggu',
-        ]);
-
-        return back()->with('success', 'Foto KRS berhasil dikirim dan sedang menunggu persetujuan Admin.');
     }
 }

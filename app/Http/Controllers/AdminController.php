@@ -48,6 +48,11 @@ class AdminController extends Controller
     public function verifyKtp(Request $request, User $user)
     {
         $this->checkAdmin();
+
+        $request->validate([
+            'status' => 'required|in:terverifikasi,ditolak',
+        ]);
+
         $user->update(['ktp_status' => $request->status]);
         return back()->with('success', "Status KTP milik {$user->name} diubah menjadi {$request->status}.");
     }
@@ -55,6 +60,11 @@ class AdminController extends Controller
     public function approveItem(Request $request, Item $item)
     {
         $this->checkAdmin();
+
+        $request->validate([
+            'status' => 'required|in:tersedia,ditolak',
+        ]);
+
         $item->update(['status' => $request->status]);
         return back()->with('success', "Barang '{$item->name}' telah diubah statusnya menjadi {$request->status}.");
     }
@@ -83,6 +93,12 @@ class AdminController extends Controller
     public function updateLoanStatus(Request $request, Loan $loan)
     {
         $this->checkAdmin();
+
+        $request->validate([
+            'status' => 'required|in:disetujui,ditolak,sedang_disewa,selesai',
+            'rejection_reason' => 'nullable|string|max:500',
+        ]);
+
         $loan->update([
             'status' => $request->status,
             'rejection_reason' => $request->rejection_reason,
