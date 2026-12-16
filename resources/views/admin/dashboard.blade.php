@@ -298,7 +298,7 @@
                                                 {{ $loan->payment_method }}
                                             </span>
                                             @if($loan->payment_proof)
-                                                <a href="{{ asset('storage/' . $loan->payment_proof) }}" target="_blank" class="block mt-1.5 text-indigo-600 font-bold hover:underline">
+                                                <a href="{{ route('private.file', ['path' => $loan->payment_proof]) }}" target="_blank" class="block mt-1.5 text-indigo-600 font-bold hover:underline">
                                                     🧾 Lihat Bukti Bayar ↗
                                                 </a>
                                             @endif
@@ -394,12 +394,12 @@
 
                                     <div class="flex flex-wrap gap-2 mt-3 text-xs">
                                         @if($u->ktp_photo)
-                                            <a href="{{ asset('storage/' . $u->ktp_photo) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 transition">
+                                            <a href="{{ route('private.file', ['path' => $u->ktp_photo]) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 transition">
                                                 🪪 Lihat Foto KTP ↗
                                             </a>
                                         @endif
                                         @if($u->ktp_selfie)
-                                            <a href="{{ asset('storage/' . $u->ktp_selfie) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-fuchsia-50 text-fuchsia-700 font-bold hover:bg-fuchsia-100 transition">
+                                            <a href="{{ route('private.file', ['path' => $u->ktp_selfie]) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-fuchsia-50 text-fuchsia-700 font-bold hover:bg-fuchsia-100 transition">
                                                 🤳 Lihat Selfie KTP ↗
                                             </a>
                                         @endif
