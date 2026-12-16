@@ -39,7 +39,7 @@
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
                     <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
                         <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
-                             class="w-full h-full object-cover scale-150">
+                             class="w-full h-full object-contain">
                     </div>
                     <span class="font-extrabold text-2xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
                         Rentara<span class="text-indigo-600">.</span>
@@ -141,10 +141,10 @@
                                             </p>
                                         </div>
                                         <div class="bg-slate-50 border border-slate-200/70 p-3.5 rounded-2xl">
-                                            <span class="text-[11px] font-bold text-slate-400 uppercase">Biaya Admin</span>
+                                            <span class="text-[11px] font-bold text-slate-500 uppercase">Biaya Layanan</span>
                                             <p class="font-extrabold text-lg text-slate-800 mt-0.5">
-                                                Rp 2.500
-                                                <span class="text-xs font-medium text-slate-400">/sewa</span>
+                                                7%
+                                                <span class="text-xs font-medium text-slate-500">dari harga sewa</span>
                                             </p>
                                         </div>
                                     </div>
@@ -371,8 +371,8 @@
                                         <span id="calc_discount" class="font-semibold">- Rp 0</span>
                                     </div>
                                     <div class="flex justify-between text-slate-300">
-                                        <span>Biaya Layanan Admin</span>
-                                        <span class="font-semibold text-white">Rp 2.500</span>
+                                        <span>Biaya Layanan (7%)</span>
+                                        <span id="calc_admin" class="font-semibold text-white">Rp 0</span>
                                     </div>
                                     <div class="flex justify-between text-slate-300">
                                         <span>Ongkos Kirim</span>
@@ -441,7 +441,6 @@
     <script>
         const pricePerDay = {{ $item->price_per_day }};
         const maxStock = {{ max(1, (int) $item->stock) }};
-        const adminFee = 2500;
         const itemLat = {{ $item->latitude ?? -0.9144720 }};
         const itemLng = {{ $item->longitude ?? 100.4582220 }};
 
@@ -579,6 +578,9 @@
             const discountPercent = parseInt(selectedEvent.getAttribute('data-discount')) || 0;
             const discount = Math.round(base * (discountPercent / 100));
 
+            const subtotalSewa = base - discount;
+            const adminFee = Math.round(subtotalSewa * 0.07);
+
             const isDelivered = deliverySelect.value === 'diantar';
             deliveryBox.classList.toggle('hidden', !isDelivered);
             if (isDelivered) {
@@ -588,13 +590,14 @@
             const km = parseFloat(distanceInput.value) || 0;
             const shipping = getShippingCost(deliverySelect.value, km);
 
-            const total = (base - discount) + adminFee + shipping;
+            const total = subtotalSewa + adminFee + shipping;
             const formattedTotal = formatRp(total);
 
             document.getElementById('calc_days').innerText = days;
             document.getElementById('calc_qty').innerText = qty;
             document.getElementById('calc_base').innerText = formatRp(base);
             document.getElementById('calc_discount').innerText = '- ' + formatRp(discount);
+            document.getElementById('calc_admin').innerText = formatRp(adminFee);
             document.getElementById('calc_shipping').innerText = formatRp(shipping);
             document.getElementById('calc_total').innerText = formattedTotal;
 

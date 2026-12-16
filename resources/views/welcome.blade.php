@@ -43,9 +43,9 @@
         <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/70 transition-all">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
                         <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
-                            class="w-full h-full object-cover scale-150">
+                            class="w-full h-full object-contain">
                     </div>
                     <span class="font-extrabold text-2xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
                         Rentara<span class="text-indigo-600">.</span>
@@ -95,7 +95,7 @@
                 </h1>
 
                 <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed mb-8">
-                    Nggak perlu beli mahal buat dipakai sekali. Mulai dari kamera aesthetic, perlengkapan camping, sampai kebaya wisuda—semua tinggal klik! ✨
+                    Tidak perlu membeli mahal untuk dipakai sekali. Mulai dari kamera, perlengkapan camping, sampai kebaya wisuda semua tersedia! ✨
                 </p>
 
                 <!-- Quick Trust Badges -->
@@ -155,7 +155,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7">
                 <div>
                     <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-                        Eksplor Barang Kece 🔥
+                        Eksplor Barang Bagus 🔥
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500">Menampilkan {{ $items->count() }} barang siap sewa di sekitarmu</p>
                 </div>
@@ -164,8 +164,8 @@
             @if($items->isEmpty())
                 <div class="bg-white/80 backdrop-blur-md p-12 rounded-3xl shadow-sm border border-slate-200/70 text-center max-w-lg mx-auto">
                     <div class="text-5xl mb-3">🥺</div>
-                    <h3 class="text-lg font-extrabold text-slate-900">Yah, barangnya belum ketemu!</h3>
-                    <p class="text-sm text-slate-500 mt-1 mb-5">Coba cari pakai kata kunci lain atau lihat semua kategori yang tersedia ya.</p>
+                    <h3 class="text-lg font-extrabold text-slate-900">Mohon maaf, barang tidak tersedia!</h3>
+                    <p class="text-sm text-slate-500 mt-1 mb-5">Coba cari pakai kata kunci atau lihat semua kategori yang tersedia.</p>
                     <a href="{{ route('home') }}" class="inline-flex items-center px-5 py-2.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
                         Lihat Semua Barang
                     </a>
@@ -173,7 +173,7 @@
             @else
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
                     @foreach($items as $item)
-                        <div class="group bg-white rounded-3xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1.5 transition-all duration-300">
+                        <div class="group bg-white rounded-3xl shadow-sm {{ $item->isPromoted() ? 'border-2 border-amber-400 ring-4 ring-amber-400/15' : 'border border-slate-200/70' }} overflow-hidden flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1.5 transition-all duration-300">
                             <div>
                                 <!-- Foto Barang dengan Hover Zoom -->
                                 <div class="h-52 bg-gradient-to-br from-slate-100 to-indigo-50 flex items-center justify-center relative overflow-hidden">
@@ -186,11 +186,18 @@
                                         </div>
                                     @endif
 
-                                    <!-- Badge Status & Stok -->
-                                    <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                                        <span class="bg-white/90 backdrop-blur-md text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
-                                            📦 Stok: {{ $item->stock }}
-                                        </span>
+                                    <!-- Badge Status, Promosi & Stok -->
+                                    <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-1.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="bg-white/90 backdrop-blur-md text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+                                                📦 Stok: {{ $item->stock }}
+                                            </span>
+                                            @if($item->isPromoted())
+                                                <span class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm">
+                                                    ⭐ Dipromosikan
+                                                </span>
+                                            @endif
+                                        </div>
                                         <span class="bg-emerald-500/95 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
                                             <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                                             Ready
@@ -227,7 +234,7 @@
                             <div class="px-6 pb-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 bg-slate-50/50">
                                 @auth
                                     <div>
-                                        <p class="text-[11px] font-semibold text-slate-400 uppercase">Tarif Sewa</p>
+                                        <p class="text-[11px] font-semibold text-black uppercase">Tarif Sewa</p>
                                         <p class="text-lg font-extrabold text-slate-900">
                                             Rp {{ number_format($item->price_per_day, 0, ',', '.') }}
                                             <span class="text-xs font-medium text-slate-500">/hari</span>
@@ -238,7 +245,7 @@
                                     </a>
                                 @else
                                     <div>
-                                        <p class="text-[11px] font-semibold text-slate-400 uppercase">Tarif Sewa</p>
+                                        <p class="text-[11px] font-semibold text-black uppercase">Tarif Sewa</p>
                                         <a href="{{ route('register') }}" class="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 mt-0.5">
                                             🔒 Daftar untuk cek harga
                                         </a>

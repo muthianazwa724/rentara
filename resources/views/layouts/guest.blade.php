@@ -28,7 +28,7 @@
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3 group">
                     <div class="w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center shadow-lg shadow-indigo-500/40 group-hover:scale-105 group-hover:rotate-3 transition-transform">
                         <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
-                             class="w-full h-full object-cover scale-150">
+                             class="w-full h-full object-contain">
                     </div>
                     <span class="text-3xl font-extrabold tracking-tight text-white">
                         Rentara<span class="text-fuchsia-400">.</span>

@@ -28,9 +28,9 @@
             <!-- Brand & Links -->
             <div class="flex items-center gap-8">
                 <a href="{{ url('/') }}" class="flex items-center gap-3 group">
-                    <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
                         <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
-                             class="w-full h-full object-cover scale-150">
+                            class="w-full h-full object-contain">
                     </div>
                     <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
                         Rentara<span class="text-indigo-600">.</span>

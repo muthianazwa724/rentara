@@ -32,7 +32,7 @@
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
                     <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
-                        <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara" class="w-full h-full object-cover scale-150">
+                        <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara" class="w-full h-full object-contain">
                     </div>
                     <span class="font-extrabold text-2xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
                         Rentara<span class="text-indigo-600">.</span>
@@ -74,7 +74,7 @@
                         'role' => 'Pengelola Sistem Akun & Verifikasi',
                         'gradient' => 'from-indigo-600 to-violet-600',
                         'badge_bg' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                        'photo' => null, // Nanti isi misal: 'images/team/bagas.jpg'
+                        'photo' => 'images/team/foto-bagas.jpg',
                         'contribution' => 'Mengatur pembuatan database, fitur login dan register, pembagian hak akses pengguna dan admin, serta alur unggah dan pemeriksaan KTP.',
                     ],
                     [
@@ -84,7 +84,7 @@
                         'role' => 'Pengelola Katalog & Transaksi Sewa',
                         'gradient' => 'from-violet-600 to-fuchsia-600',
                         'badge_bg' => 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
-                        'photo' => null, // Nanti isi misal: 'images/team/daffa.jpg'
+                        'photo' => 'images/team/foto-dafa.jpg',
                         'contribution' => 'Mengatur fitur tambah dan edit barang sewaan, perhitungan biaya sewa harian, estimasi ongkos kirim berdasarkan jarak peta, serta pencatatan status transaksi.',
                     ],
                     [
@@ -94,7 +94,7 @@
                         'role' => 'Pengelola Layanan Bantuan & Informasi',
                         'gradient' => 'from-fuchsia-600 to-rose-500',
                         'badge_bg' => 'bg-rose-50 text-rose-700 border-rose-200',
-                        'photo' => null, // Nanti isi misal: 'images/team/muthia.jpg'
+                        'photo' => 'images/team/foto-muthia.png',
                         'contribution' => 'Mengatur fitur pesan antar pengguna, layanan bantuan otomatis (FAQ dan CS), halaman informasi (Syarat & Ketentuan, Kebijakan Privasi), serta pengelolaan data kategori barang.',
                     ],
                     [
@@ -104,7 +104,7 @@
                         'role' => 'Desain Tampilan & Dokumentasi',
                         'gradient' => 'from-emerald-500 to-teal-600',
                         'badge_bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                        'photo' => null, // Nanti isi misal: 'images/team/zaharani.jpg'
+                        'photo' => 'images/team/foto-ara.jpg',
                         'contribution' => 'Mengatur tampilan antarmuka halaman web agar rapi dan responsif, halaman profil tim, pengujian alur aplikasi, serta penyusunan laporan akhir.',
                     ],
                 ];
@@ -117,7 +117,7 @@
                             <!-- Kotak Foto / Avatar Besar (1:1 Persegi) -->
                             <div class="flex justify-center mb-5">
                                 <div style="width: 150px; height: 150px;" class="rounded-3xl overflow-hidden shadow-lg border-2 border-slate-100 shrink-0">
-                                    @if($member['photo'])
+                                    @if($member['photo'] && file_exists(public_path($member['photo'])))
                                         <img src="{{ asset($member['photo']) }}" alt="{{ $member['name'] }}"
                                              class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
                                     @else

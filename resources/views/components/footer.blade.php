@@ -6,7 +6,7 @@
                 <a href="{{ route('home') }}" class="flex items-center space-x-3 group w-fit">
                     <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
                         <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara"
-                             class="w-full h-full object-cover scale-150">
+                             class="w-full h-full object-contain">
                     </div>
                     <span class="font-extrabold text-2xl text-white tracking-tight">Rentara<span class="text-indigo-400">.</span></span>
                 </a>
