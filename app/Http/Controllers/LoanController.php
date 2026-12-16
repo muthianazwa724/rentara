@@ -119,11 +119,14 @@ class LoanController extends Controller
             }
         }
 
-        $adminFee = 2500;
+        // Biaya layanan / komisi Rentara 7% dari subtotal harga sewa
+        $subtotalSewa = $basePrice - $discountAmount;
+        $adminFee = (int) round($subtotalSewa * 0.07);
+
         $distanceKm = $request->delivery_method === 'diantar' ? (float) ($request->distance_km ?? 1) : 0;
         $shippingCost = $this->calculateShippingCost($request->delivery_method, $distanceKm);
 
-        $totalPrice = ($basePrice - $discountAmount) + $adminFee + $shippingCost;
+        $totalPrice = $subtotalSewa + $adminFee + $shippingCost;
 
         // Simpan bukti pembayaran ke private storage ('local') agar tidak terekspos secara publik
         $proofPath = $request->file('payment_proof')->store('payments', 'local');

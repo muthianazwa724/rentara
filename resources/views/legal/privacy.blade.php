@@ -31,7 +31,7 @@
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
                     <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center group-hover:scale-105 group-hover:rotate-3 transition-transform">
-                        <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara" class="w-full h-full object-cover scale-150">
+                        <img src="{{ asset('images/logo-rentara.png') }}" alt="Logo Rentara" class="w-full h-full object-contain">
                     </div>
                     <span class="font-extrabold text-2xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-900 to-violet-800 bg-clip-text text-transparent">
                         Rentara<span class="text-indigo-600">.</span>
