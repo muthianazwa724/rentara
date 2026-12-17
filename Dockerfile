@@ -27,6 +27,7 @@ COPY . .
 # Install PHP & Node dependencies and build assets
 RUN composer install --no-dev --optimize-autoloader
 RUN npm install && npm run build
+RUN rm -rf public/storage && php artisan storage:link
 
 # Expose port Render
 EXPOSE 10000
