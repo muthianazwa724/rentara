@@ -1,59 +1,169 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+```markdown
+# Rentara : Sistem Peminjaman & Penyewaan Barang Berbasis Web
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek Akhir Mata Kuliah **Pengembangan Web (DGT1.62.7009)**  
+Program Studi Bisnis Digital, Fakultas Ekonomi dan Bisnis, Universitas Negeri Padang 2026
 
-## About Laravel
+- **Dosen Pengampu:** Randi Proska Sandra, S.Pd, M.Sc
+- **Tautan Aplikasi Live:** `https://rentara.onrender.com`
+- **Status Versi / Commit Final:** `main` (Commit SHA: `6f4bd48`)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Latar Belakang, Masalah & Target Pengguna
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Deskripsi Masalah
+Banyak organisasi, unit kegiatan, maupun penyedia jasa penyewaan barang skala kecil masih mengelola peminjaman barang secara manual melalui buku catatan atau pesan chat. Pengelolaan manual ini sering memicu ketidakjelasan stok barang, bentrok jadwal peminjaman, sulitnya melacak status pengembalian, serta minimnya transparansi riwayat transaksi.
 
-## Learning Laravel
+### Solusi: Rentara
+Rentara adalah aplikasi web manajemen peminjaman dan penyewaan barang yang mengintegrasikan katalog barang, pengajuan peminjaman, manajemen stok dinamis, estimasi ongkos kirim berdasarkan jarak peta, unggah dan verifikasi KTP, hingga layanan bantuan pengguna (FAQ, CS, dan pesan antar pengguna).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Target Pengguna
+- Mahasiswa, organisasi kampus, atau komunitas yang membutuhkan sistem peminjaman dan penyewaan barang secara terstruktur dan aman.
+- Pengelola atau admin penyewaan barang yang membutuhkan pencatatan stok, verifikasi identitas penyewa, persetujuan transaksi, serta pemantauan status secara *real-time*.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 2. Ringkasan Tiga Pilar Proyek
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Teknologi:** Dibangun dengan arsitektur web terintegrasi (*end-to-end*) menggunakan Laravel, PostgreSQL (Neon), autentikasi terenkripsi (*bcrypt*), otorisasi berbasis peran (*role*), alur verifikasi KTP, serta operasi CRUD dinamis.
+- **Bisnis:** Menyediakan proposisi nilai berupa efisiensi operasional penyewaan barang, perhitungan biaya sewa harian, estimasi ongkos kirim otomatis berbasis jarak peta, serta transparansi status transaksi dan model keberlanjutan layanan.
+- **Sosial:** Mendorong pemanfaatan barang secara bersama (*sharing economy*) untuk mengurangi pemborosan konsumsi, memudahkan akses fasilitas bagi mahasiswa maupun komunitas, serta menjaga akuntabilitas pengelolaan inventaris bersama.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 3. Fitur Utama per Peran
 
-## Contributing
+### A. Pengguna (User / Penyewa)
+- Registrasi dan login akun yang aman beserta alur unggah dokumen KTP untuk verifikasi identitas.
+- Menjelajahi katalog barang berdasarkan kategori dan melihat ketersediaan stok secara dinamis.
+- Melakukan pengajuan sewa dengan perhitungan biaya sewa harian serta estimasi ongkos kirim otomatis berdasarkan jarak peta.
+- Mengakses fitur pesan antar pengguna, layanan bantuan otomatis (FAQ & CS), serta halaman Syarat & Ketentuan dan Kebijakan Privasi.
+- Memantau status dan riwayat transaksi sewa secara langsung.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### B. Admin / Pengelola
+- Mengelola data master barang (tambah, edit, hapus/arsip) dan kategori barang secara dinamis.
+- Melakukan pemeriksaan dan verifikasi dokumen KTP pengguna.
+- Mengelola pembagian hak akses pengguna dan admin.
+- Memverifikasi, memproses, dan mencatat perubahan status transaksi sewa hingga selesai.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 4. Teknologi yang Digunakan (Tech Stack)
 
-## Security Vulnerabilities
+- **Backend & Frontend:** Laravel (PHP 8.2), Blade, Tailwind CSS, Vite
+- **Database:** PostgreSQL 18 (di-hosting pada platform Neon)
+- **Server & Deployment:** Docker & Render (Web Service)
+- **Version Control:** Git & GitHub
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**Alasan Teknis Penggunaan Stack:** Laravel dipilih karena menyediakan arsitektur MVC yang terstruktur, fitur keamanan bawaan (perlindungan CSRF, hashing kata sandi *bcrypt*, dan Eloquent ORM), serta dukungan penuh terhadap PostgreSQL sebagai basis data relasional utama.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 5. Petunjuk Instalasi & Konfigurasi Lokal
+
+### Prasyarat
+- PHP >= 8.2 & Composer
+- Node.js & NPM
+- PostgreSQL (lokal atau layanan cloud seperti Neon)
+
+### Langkah Menjalankan Secara Lokal
+
+1. **Clone repositori**
+   ```bash
+   git clone [https://github.com/muthianazwa724/rentara.git](https://github.com/muthianazwa724/rentara.git)
+   cd rentara
+
+```
+
+2. **Install dependensi PHP & JavaScript**
+```bash
+composer install
+npm install
+
+```
+
+
+3. **Salin dan atur file `.env`**
+```bash
+cp .env.example .env
+php artisan key:generate
+
+```
+
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=your_postgres_host
+DB_PORT=5432
+DB_DATABASE=your_database_name
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+DB_SSLMODE=require
+
+```
+
+
+4. **Jalankan migrasi database**
+```bash
+php artisan migrate
+
+```
+
+
+5. **Build aset dan jalankan server lokal**
+```bash
+npm run build
+php artisan serve
+
+```
+
+
+Akses aplikasi melalui browser di `http://127.0.0.1:8000`.
+
+---
+
+## 6. Struktur Database Utama
+
+Database Rentara menggunakan PostgreSQL dengan tabel-tabel utama berikut:
+
+* `users` — Data pengguna, peran akses (*role*), dan status verifikasi
+* `categories` — Kategori barang sewaan
+* `items` — Data inventaris barang beserta stok dan tarif sewa
+* `loans` — Data transaksi penyewaan dan statusnya
+* `events`, `messages`, `cs_faqs` — Data pendukung operasional, pesan, dan layanan bantuan pengguna
+* `migrations`, `sessions`, `jobs`, `cache` — Tabel internal sistem Laravel
+
+---
+
+## 7. Anggota Tim & Pembagian Tugas
+
+| No | Nama Lengkap | NIM | Username GitHub | Pembagian Tugas |
+| --- | --- | --- | --- | --- |
+| 1 | Bagas Putra Adyatma | 23367008 | @bagasputraadyatma-netizen | Mengatur pembuatan database, fitur login dan register, pembagian hak akses pengguna dan admin, serta alur unggah dan pemeriksaan KTP. |
+| 2 | Muhammad Daffa Jekwino | 23367032 | @daffajekwino-dotcom | Mengatur fitur tambah dan edit barang sewaan, perhitungan biaya sewa harian, estimasi ongkos kirim berdasarkan jarak peta, serta pencatatan status transaksi. |
+| 3 | Muthia Nazwa Marlina | 23367036 | @muthianazwa724 | Mengatur fitur pesan antar pengguna, layanan bantuan otomatis (FAQ dan CS), halaman informasi (Syarat & Ketentuan, Kebijakan Privasi), serta pengelolaan data kategori barang. |
+| 4 | Zaharani Aulia Efendi | 23367078 | @zaharaniefendi | Mengatur tampilan antarmuka halaman web agar rapi dan responsif, halaman profil tim, pengujian alur aplikasi, serta penyusunan laporan akhir. |
+
+---
+
+## 8. Pernyataan Transparansi Penggunaan AI & Lisensi Aset
+
+### Penggunaan Kecerdasan Buatan (AI)
+
+Proyek ini menggunakan alat bantu berbasis kecerdasan buatan secara bertanggung jawab dan transparan sesuai panduan mata kuliah:
+
+* **Alat yang Digunakan:** Gemini (Google AI)
+* **Ruang Lingkup Bantuan:** Membantu *debugging* konfigurasi koneksi Laravel–PostgreSQL (Neon), penyusunan Dockerfile untuk *deployment* ke Render, panduan perintah ekspor database (`pg_dump`), serta perapian struktur dokumentasi `README.md`.
+* **Metode Verifikasi:** Seluruh kode, konfigurasi, migrasi database, alur bisnis, dan hasil *deployment* telah diperiksa, diuji, dan diverifikasi secara mandiri oleh anggota tim di lingkungan lokal maupun server online.
+
+### Lisensi Aset & Pustaka Pihak Ketiga
+
+* **Laravel Framework:** Lisensi MIT
+* **Tailwind CSS & Vite:** Lisensi MIT
+* **PostgreSQL:** Lisensi PostgreSQL
+* Ikon, aset visual, dan pustaka pendukung lainnya digunakan sesuai sumber dan lisensi *open-source* masing-masing penyedia.
+
+```
+
+```
