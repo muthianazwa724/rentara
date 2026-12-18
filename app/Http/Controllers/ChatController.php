@@ -354,7 +354,7 @@ class ChatController extends Controller
             }
         }
 
-        $apiKey = trim((string) env('OPENROUTER_API_KEY'));
+        $apiKey = trim((string) config('services.openrouter.api_key'));
 
         if (empty($apiKey)) {
             return "🤖 Asisten AI Rentara: Halo Kak {$user->name}! Pesan Kakak sudah masuk ke antrean **Admin CS Rentara**. Admin kami akan segera membalas langsung di sini ya 🙏";
