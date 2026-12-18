@@ -144,6 +144,8 @@ class LoanController extends Controller
             'delivery_address' => $request->delivery_address,
             'base_price' => $basePrice,
             'discount_amount' => $discountAmount,
+            'deposit_amount' => 0,
+            'fine_amount' => 0,
             'admin_fee' => $adminFee,
             'shipping_cost' => $shippingCost,
             'total_price' => $totalPrice,
