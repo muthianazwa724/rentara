@@ -150,6 +150,7 @@ class LoanController extends Controller
             'shipping_cost' => $shippingCost,
             'total_price' => $totalPrice,
             'dp_amount' => $totalPrice,
+            'deposit_amount' => 0,
             'payment_method' => $request->payment_method,
             'payment_proof' => $proofPath,
             'contract_agreed' => true,

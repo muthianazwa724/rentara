@@ -23,6 +23,7 @@ class Loan extends Model
         'shipping_cost',
         'total_price',
         'dp_amount',
+        'deposit_amount',
         'payment_method',
         'payment_proof',
         'contract_agreed',
